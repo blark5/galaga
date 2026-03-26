@@ -9,7 +9,7 @@ import io.github.myProject.model.entities.PlayerShip;
 public class CapturedState implements ShipState {
 
     @Override
-    public void handleInput(PlayerShip ship, float delta) {
+    public void update(PlayerShip ship, float delta) {
         // 1. Disable player movement (no Gdx.input checks!)
 
         // 2. Add "tractor beam pull" logic

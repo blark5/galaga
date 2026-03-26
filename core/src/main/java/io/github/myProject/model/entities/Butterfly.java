@@ -2,6 +2,7 @@ package io.github.myProject.model.entities;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import io.github.myProject.model.Collidable;
 
 public class Butterfly extends EnemyShip implements Collidable {
     private Texture texture;

@@ -1,5 +1,6 @@
 package io.github.myProject.model.entities;
 
+import io.github.myProject.util.Faction;
 import io.github.myProject.model.patterns.movement.MoveStrategy;
 
 /**
@@ -9,8 +10,8 @@ import io.github.myProject.model.patterns.movement.MoveStrategy;
 public abstract class EnemyShip extends SpaceShip {
     protected MoveStrategy moveStrategy;
 
-    public EnemyShip(float x, float y, int health, float speed) {
-        super(x, y, health, speed);
+    public EnemyShip(float x, float y, Faction faction, int health, float speed) {
+        super(x, y, faction, health, speed);
     }
 
     /**
@@ -20,7 +21,7 @@ public abstract class EnemyShip extends SpaceShip {
     @Override
     public void update(float delta) {
         if (moveStrategy != null) {
-            moveStrategy.move(delta, this);
+            moveStrategy.update(this, delta);
         }
     }
 

@@ -1,11 +1,8 @@
+// io/github/myProject/model/patterns/state/ShipState.java
 package io.github.myProject.model.patterns.state;
-
 import io.github.myProject.model.entities.PlayerShip;
 
-/**
- * Interface for the State pattern. Defines how a ship handles input/logic
- * based on its current status.
- */
+/** State Pattern: Manages ship behavior modes. */
 public interface ShipState {
-    void handleInput(PlayerShip ship, float delta);
+    void update(PlayerShip ship, float delta);
 }

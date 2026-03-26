@@ -7,12 +7,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.myProject.Main;
 import io.github.myProject.controller.managers.EntityManager;
+import io.github.myProject.util.GameConfig;
 
 public class GameScreen extends BaseScreen {
     private final SpriteBatch batch;
     private final EntityManager entityManager;
     public GameScreen(Main game) {
-        super(game, new FitViewport(800, 600));
+        super(game, new FitViewport(GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT));
         this.batch = new SpriteBatch();
         this.entityManager = new EntityManager();
 

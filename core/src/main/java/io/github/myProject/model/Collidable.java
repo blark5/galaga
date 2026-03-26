@@ -1,6 +1,7 @@
-package io.github.myProject.model.entities;
+package io.github.myProject.model;
 
 import com.badlogic.gdx.math.Rectangle;
+import io.github.myProject.model.entities.GameEntity;
 
 /**
  * Interface for entities that participate in collision detection.

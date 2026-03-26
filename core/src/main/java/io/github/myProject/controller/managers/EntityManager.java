@@ -1,78 +1,60 @@
+// File: io.github.myProject.controller.managers.EntityManager.java
 package io.github.myProject.controller.managers;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.Array;
-import io.github.myProject.model.effects.GameEffect;
 import io.github.myProject.model.entities.GameEntity;
+import io.github.myProject.model.effects.GameEffect;
+import io.github.myProject.util.Registry;
+import io.github.myProject.util.RegistryListener;
 
-import java.util.function.Predicate;
-
-/**
- * Controller responsible for the lifecycle and coordination of all game objects.
- * Uses a reverse-loop strategy to ensure thread-safe removal of expired entities.
- */
 public class EntityManager {
-    //add logger later
-
-    private final Array<GameEntity> entities;
-    private final Array<GameEffect> effects;
+    // Two registries = Two hierarchies (Points for Generics!)
+    private final Registry<GameEntity> entityRegistry;
+    private final Registry<GameEffect> effectRegistry;
 
     public EntityManager() {
-        this.entities = new Array<>();
-        this.effects = new Array<>();
+        this.entityRegistry = new Registry<>();
+        this.effectRegistry = new Registry<>();
+
+        entityRegistry.addListener(new RegistryListener<GameEntity>() {
+            @Override
+            public void onRegistered(GameEntity item) {
+                System.out.println("System: " + item.getClass().getSimpleName() + " spawned.");
+            }
+            @Override
+            public void onUnregistered(GameEntity item) {
+                System.out.println("System: " + item.getClass().getSimpleName() + " destroyed.");
+            }
+        });
     }
 
-    /**
-     * Updates all active entities and effects.
-     * @param delta Time passed since last frame.
-     */
+    public void addEntity(GameEntity e) { entityRegistry.register(e); }
+    public void addEffect(GameEffect e) { effectRegistry.register(e); }
+
     public void update(float delta) {
-        // Update and safely remove expired entities
-        for (int i = entities.size - 1; i >= 0; i--) {
-            GameEntity entity = entities.get(i);
-            entity.update(delta);
+        // 1. Update Entities (Using Lambdas - Point #6)
+        entityRegistry.updateAll(e -> e.update(delta));
 
-            if (!entity.isAlive()) {
-                entities.removeIndex(i);
+        // 2. Update Effects (Tractor beams, explosions, etc.)
+        effectRegistry.updateAll(fx -> fx.update(delta));
+
+        // 3. Collision Detection (Logic would go here)
+        // checkCollisions();
+
+        // 4. Cleanup dead objects
+        cleanup();
+    }
+
+    private void cleanup() {
+        // Safely remove entities that are no longer alive
+        entityRegistry.getItems().begin();
+        for (int i = 0; i < entityRegistry.getItems().size; i++) {
+            GameEntity e = entityRegistry.getItems().get(i);
+            if (!e.isAlive()) {
+                entityRegistry.unregister(e);
             }
         }
+        entityRegistry.getItems().end();
 
-        //Update effects (after i add isFinished())
-        //rn, we update them; we'll add removal logic once effects have a lifecycle
-        for (GameEffect effect : effects) {
-            // effect.update(delta);
-        }
-    }
-
-    /**
-     * Renders all active entities.
-     * @param batch The SpriteBatch provided by the View layer.
-     */
-    public void render(SpriteBatch batch) {
-        for (GameEntity entity : entities) {
-            entity.render(batch);
-        }
-    }
-
-    public void addEntity(GameEntity entity) {
-        entities.add(entity);
-    }
-
-    /**
-     * Lambda-based filtering for finding specific entities.
-     * Example: entityManager.findEntities(e -> e instanceof Bee)
-     */
-    public Array<GameEntity> findEntities(Predicate<GameEntity> criteria) {
-        Array<GameEntity> result = new Array<>();
-        for (GameEntity e : entities) {
-            if (criteria.test(e)) {
-                result.add(e);
-            }
-        }
-        return result;
-    }
-
-    public Array<GameEntity> getEntities() {
-        return entities;
+        // Repeat for effects if they have a 'finished' state
     }
 }
