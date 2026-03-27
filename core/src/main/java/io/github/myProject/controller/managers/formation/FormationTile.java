@@ -1,5 +1,5 @@
 // io/github/myProject/model/entities/FormationTile.java
-package io.github.myProject.controller.managers;
+package io.github.myProject.controller.managers.formation;
 
 import io.github.myProject.model.entities.EnemyShip;
 

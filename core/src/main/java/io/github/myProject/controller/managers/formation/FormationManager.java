@@ -1,5 +1,5 @@
 // io/github/myProject/controller/managers/FormationManager.java
-package io.github.myProject.controller.managers;
+package io.github.myProject.controller.managers.formation;
 
 import com.badlogic.gdx.math.Vector2;
 import io.github.myProject.util.GameConfig;
@@ -35,5 +35,11 @@ public class FormationManager {
     public void getTileWorldPosition(FormationTile tile, Vector2 out) {
         out.set(anchor.x + tile.relX, anchor.y + tile.relY);}
 
+    public FormationTile getAvailableTile(String type) {
+        for (FormationTile t : tiles) {
+            if (t.occupant == null && t.preferredType.equals(type)) return t;
+        }
+        return null;
+    }
     public FormationTile[] getTiles() { return tiles; }
 }

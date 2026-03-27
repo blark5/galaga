@@ -1,60 +1,70 @@
-// File: io.github.myProject.controller.managers.EntityManager.java
 package io.github.myProject.controller.managers;
 
-import io.github.myProject.model.entities.GameEntity;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import io.github.myProject.controller.managers.formation.FormationManager;
 import io.github.myProject.model.effects.GameEffect;
+import io.github.myProject.model.entities.GameEntity;
+import io.github.myProject.model.entities.EnemyShip;
 import io.github.myProject.util.Registry;
-import io.github.myProject.util.RegistryListener;
+
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class EntityManager {
-    // Two registries = Two hierarchies (Points for Generics!)
+
     private final Registry<GameEntity> entityRegistry;
     private final Registry<GameEffect> effectRegistry;
+    private final FormationManager formationManager; // Added reference!
 
-    public EntityManager() {
+    // Pass FormationManager into the constructor
+    public EntityManager(FormationManager formationManager) {
         this.entityRegistry = new Registry<>();
         this.effectRegistry = new Registry<>();
+        this.formationManager = formationManager;
+    }
 
-        entityRegistry.addListener(new RegistryListener<GameEntity>() {
-            @Override
-            public void onRegistered(GameEntity item) {
-                System.out.println("System: " + item.getClass().getSimpleName() + " spawned.");
+    public void update(float delta) {
+        entityRegistry.updateAll(e -> {
+            e.update(delta);
+            if (!e.isAlive()) {
+                // FIXED: Clear the parking spot before deleting the ship!
+                if (e instanceof EnemyShip) {
+                    EnemyShip ship = (EnemyShip) e;
+                    formationManager.freeSlot(ship.getAssignedTile());
+                }
+                entityRegistry.unregister(e);
             }
-            @Override
-            public void onUnregistered(GameEntity item) {
-                System.out.println("System: " + item.getClass().getSimpleName() + " destroyed.");
-            }
+        });
+
+        effectRegistry.updateAll(fx -> {
+            // Effect logic
         });
     }
 
-    public void addEntity(GameEntity e) { entityRegistry.register(e); }
-    public void addEffect(GameEffect e) { effectRegistry.register(e); }
-
-    public void update(float delta) {
-        // 1. Update Entities (Using Lambdas - Point #6)
-        entityRegistry.updateAll(e -> e.update(delta));
-
-        // 2. Update Effects (Tractor beams, explosions, etc.)
-        effectRegistry.updateAll(fx -> fx.update(delta));
-
-        // 3. Collision Detection (Logic would go here)
-        // checkCollisions();
-
-        // 4. Cleanup dead objects
-        cleanup();
-    }
-
-    private void cleanup() {
-        // Safely remove entities that are no longer alive
-        entityRegistry.getItems().begin();
-        for (int i = 0; i < entityRegistry.getItems().size; i++) {
-            GameEntity e = entityRegistry.getItems().get(i);
-            if (!e.isAlive()) {
-                entityRegistry.unregister(e);
-            }
+    public void render(SpriteBatch batch, io.github.myProject.view.renderers.EntityRenderer renderer) {
+        for (GameEntity e : entityRegistry.getItems()) {
+            renderer.render(e, batch);
         }
-        entityRegistry.getItems().end();
-
-        // Repeat for effects if they have a 'finished' state
     }
+
+    // FIXED: Using standard Java Stream API
+    public <T extends GameEntity> List<T> getEntitiesByType(Class<T> type) {
+        return entityRegistry.getItems().stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .collect(Collectors.toList());
+    }
+
+    // FIXED: Using standard Java Stream API
+    public Iterable<GameEntity> filterEntities(Predicate<GameEntity> criteria) {
+        return entityRegistry.getItems().stream()
+                .filter(criteria)
+                .collect(Collectors.toList());
+    }
+
+    public void addEntity(GameEntity entity) { entityRegistry.register(entity); }
+    public void addEffect(GameEffect effect) { effectRegistry.register(effect); }
+    public Registry<GameEntity> getEntityRegistry() { return entityRegistry; }
+    public Registry<GameEffect> getEffectRegistry() { return effectRegistry; }
 }

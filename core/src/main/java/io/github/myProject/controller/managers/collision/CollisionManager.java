@@ -1,4 +1,4 @@
-package io.github.myProject.controller.managers;
+package io.github.myProject.controller.managers.collision;
 
 import io.github.myProject.model.Collidable;
 import io.github.myProject.model.entities.GameEntity;

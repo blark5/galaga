@@ -2,10 +2,9 @@
 package io.github.myProject.model.patterns.movement;
 
 import com.badlogic.gdx.math.Vector2;
-import io.github.myProject.controller.managers.FormationManager;
-import io.github.myProject.model.entities.GameEntity;
+import io.github.myProject.controller.managers.formation.FormationManager;
 import io.github.myProject.model.entities.EnemyShip;
-import io.github.myProject.controller.managers.FormationTile;
+import io.github.myProject.controller.managers.formation.FormationTile;
 
 /**
  * Strategy: Calculates target world position based on the FormationManager's anchor.
