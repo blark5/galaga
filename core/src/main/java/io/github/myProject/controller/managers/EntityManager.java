@@ -1,23 +1,18 @@
 package io.github.myProject.controller.managers;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import io.github.myProject.controller.managers.formation.FormationManager;
+import com.badlogic.gdx.utils.Array;
 import io.github.myProject.model.effects.GameEffect;
 import io.github.myProject.model.entities.GameEntity;
 import io.github.myProject.model.entities.EnemyShip;
 import io.github.myProject.util.Registry;
 
-import java.util.List;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 public class EntityManager {
 
     private final Registry<GameEntity> entityRegistry;
     private final Registry<GameEffect> effectRegistry;
-    private final FormationManager formationManager; // Added reference!
+    private final FormationManager formationManager;
 
-    // Pass FormationManager into the constructor
     public EntityManager(FormationManager formationManager) {
         this.entityRegistry = new Registry<>();
         this.effectRegistry = new Registry<>();
@@ -28,7 +23,6 @@ public class EntityManager {
         entityRegistry.updateAll(e -> {
             e.update(delta);
             if (!e.isAlive()) {
-                // FIXED: Clear the parking spot before deleting the ship!
                 if (e instanceof EnemyShip) {
                     EnemyShip ship = (EnemyShip) e;
                     formationManager.freeSlot(ship.getAssignedTile());
@@ -38,29 +32,28 @@ public class EntityManager {
         });
 
         effectRegistry.updateAll(fx -> {
-            // Effect logic
+            if (fx instanceof io.github.myProject.model.effects.Projectile) {
+                ((io.github.myProject.model.effects.Projectile) fx).move(delta);
+            }
         });
     }
 
-    public void render(SpriteBatch batch, io.github.myProject.view.renderers.EntityRenderer renderer) {
-        for (GameEntity e : entityRegistry.getItems()) {
-            renderer.render(e, batch);
+    /**
+     * Fills the provided array with entities matching the type.
+     * no memory allocation.
+     *
+     * @param type     The class type to filter by.
+     * @param outArray The LibGDX Array to clear and populate.
+     */
+    public <T extends GameEntity> void getEntitiesByType(Class<T> type, Array<T> outArray) {
+        outArray.clear();
+        Array<GameEntity> items = entityRegistry.getItems();
+        for (int i = 0; i < items.size; i++) {
+            GameEntity e = items.get(i);
+            if (type.isInstance(e)) {
+                outArray.add(type.cast(e));
+            }
         }
-    }
-
-    // FIXED: Using standard Java Stream API
-    public <T extends GameEntity> List<T> getEntitiesByType(Class<T> type) {
-        return entityRegistry.getItems().stream()
-                .filter(type::isInstance)
-                .map(type::cast)
-                .collect(Collectors.toList());
-    }
-
-    // FIXED: Using standard Java Stream API
-    public Iterable<GameEntity> filterEntities(Predicate<GameEntity> criteria) {
-        return entityRegistry.getItems().stream()
-                .filter(criteria)
-                .collect(Collectors.toList());
     }
 
     public void addEntity(GameEntity entity) { entityRegistry.register(entity); }

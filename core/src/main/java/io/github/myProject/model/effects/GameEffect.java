@@ -1,21 +1,23 @@
 package io.github.myProject.model.effects;
 
 import io.github.myProject.model.entities.GameEntity;
+import io.github.myProject.util.Faction;
 
-/**
- * Root of the Effect hierarchy.
- */
 public abstract class GameEffect {
     protected float damage;
-    protected String ownerID;
+    protected Faction ownerFaction;
 
-    public GameEffect(float damage, String ownerID) {
+    public GameEffect(float damage) {
         this.damage = damage;
-        this.ownerID = ownerID;
     }
 
-    /**
-     * Applies the effect logic to a target GameEntity.
-     */
+    public void setOwnerFaction(Faction ownerFaction) {
+        this.ownerFaction = ownerFaction;
+    }
+
+    public Faction getOwnerFaction() {
+        return ownerFaction;
+    }
+
     public abstract void applyEffect(GameEntity target);
 }

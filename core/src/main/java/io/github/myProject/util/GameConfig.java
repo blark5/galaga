@@ -1,9 +1,4 @@
     package io.github.myProject.util;
-
-    /**
-     * Centralized configuration for game rules and physical constants.
-     * This ensures that changing the game world size requires only one edit.
-     */
     public final class GameConfig {
 
         private GameConfig() {}

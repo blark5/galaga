@@ -1,28 +1,55 @@
 package io.github.myProject.model.entities;
 
+import io.github.myProject.model.physics.Collidable;
 import io.github.myProject.util.Faction;
-import io.github.myProject.model.patterns.movement.MoveStrategy;
+import io.github.myProject.model.movement.MoveStrategy;
+import io.github.myProject.model.level.FormationTile;
 
-/**
- * Abstract class representing a generic enemy.
- * Orchestrates movement using the Strategy pattern.
- */
-public abstract class EnemyShip extends SpaceShip {
+public abstract class EnemyShip extends SpaceShip implements Collidable {
+    public enum ActionState {
+        IN_FORMATION, DIVING, RETURNING
+    }
+
     protected MoveStrategy moveStrategy;
+    protected FormationTile assignedTile;
+    private ActionState currentState = ActionState.IN_FORMATION;
 
     public EnemyShip(float x, float y, Faction faction, int health, float speed) {
         super(x, y, faction, health, speed);
     }
 
-    /**
-     * Updates the enemy's position based on the assigned strategy.
-     * @param delta Time passed since last frame.
-     */
+    public void setAssignedTile(FormationTile assignedTile) {
+        this.assignedTile = assignedTile;
+    }
+
+    public FormationTile getAssignedTile() {
+        return assignedTile;
+    }
+
+    public ActionState getCurrentState() {
+        return currentState;
+    }
+
+    public void setCurrentState(ActionState state) {
+        this.currentState = state;
+    }
+
+    @Override
+    public void onCollision(GameEntity other) {
+        this.setAlive(false);
+    }
+
+
     @Override
     public void update(float delta) {
         if (moveStrategy != null) {
             moveStrategy.update(this, delta);
         }
+        this.hitBox.setPosition(position.x, position.y);
+    }
+
+    public MoveStrategy getMoveStrategy() {
+        return this.moveStrategy;
     }
 
     public void setMoveStrategy(MoveStrategy ms) {

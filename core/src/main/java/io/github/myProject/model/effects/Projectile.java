@@ -1,18 +1,32 @@
 package io.github.myProject.model.effects;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import io.github.myProject.util.Faction;
 
 public abstract class Projectile extends GameEffect {
-    protected float velocity;
+    protected float velocityY;
     protected Vector2 position;
+    protected Rectangle hitBox;
 
-    public Projectile(int x, float y, float damage, String ownerID, float velocity) {
-        super(damage, ownerID);
+    public Projectile(float x, float y, float damage) {
+        super(damage);
         this.position = new Vector2(x, y);
-        this.velocity = velocity;
+        this.hitBox = new Rectangle(x, y, 16, 32);
     }
 
-    public abstract void move(float delta);
-    public abstract void render(SpriteBatch batch);
+    @Override
+    public void setOwnerFaction(Faction faction) {
+        super.setOwnerFaction(faction);
+        this.velocityY = (faction == Faction.PLAYER) ? 500f : -300f;
+    }
+
+    public void move(float delta) {
+        this.position.y += this.velocityY * delta;
+        this.hitBox.setPosition(position.x, position.y);
+    }
+    
+    public Rectangle getHitBox() {
+        return hitBox;
+    }
 }

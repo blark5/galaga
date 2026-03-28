@@ -2,6 +2,8 @@
 package io.github.myProject.util;
 
 import com.badlogic.gdx.utils.DelayedRemovalArray;
+import io.github.myProject.util.events.RegistryListener;
+
 import java.util.function.Consumer;
 
 public class Registry<T> {
@@ -29,10 +31,7 @@ public class Registry<T> {
         listeners.add(listener);
     }
 
-    /**
-     * Satisfies the Lambda requirement by accepting a Consumer.
-     * Uses begin/end to safely handle removals during iteration.
-     */
+
     public void updateAll(Consumer<T> action) {
         items.begin();
         for (int i = 0; i < items.size; i++) {

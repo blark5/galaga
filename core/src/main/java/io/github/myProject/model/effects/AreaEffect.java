@@ -6,8 +6,8 @@ public abstract class AreaEffect extends GameEffect {
     protected float radius;
     protected float duration;
 
-    public AreaEffect(float damage, String ownerID, float radius, float duration) {
-        super(damage, ownerID);
+    public AreaEffect(float damage, float radius, float duration) {
+        super(damage);
         this.radius = radius;
         this.duration = duration;
     }
