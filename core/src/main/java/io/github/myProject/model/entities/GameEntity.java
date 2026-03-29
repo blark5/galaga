@@ -7,9 +7,7 @@ import io.github.myProject.util.Faction;
 public abstract class GameEntity {
     protected Faction faction;
     protected Vector2 position;
-
     protected Rectangle hitBox;
-
     private boolean isAlive;
 
     public GameEntity(float x, float y, Faction faction) {
@@ -33,14 +31,13 @@ public abstract class GameEntity {
         return position;
     }
 
-    public void setPosition(Vector2 position) {
-        this.position = position;
-    }
-
     public Rectangle getHitBox() {
         return hitBox;
     }
     public Faction getFaction(){
         return faction;
+    }
+    public void setPosition(Vector2 position) {
+        this.position = position;
     }
 }

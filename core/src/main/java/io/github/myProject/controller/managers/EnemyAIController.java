@@ -98,7 +98,9 @@ public class EnemyAIController {
 
             GameEffect bullet = (GameEffect) effectCreator.create("PlasmaBolt", spawnX, spawnY);
             if (bullet instanceof Projectile) {
-                ((Projectile) bullet).setOwnerFaction(shooter.getFaction());
+                Projectile prot = (Projectile) bullet;
+                prot.setOwnerFaction(shooter.getFaction());
+                prot.setCritical(shooter.rollCriticalHit());
                 entityManager.addEffect(bullet);
             }
         }

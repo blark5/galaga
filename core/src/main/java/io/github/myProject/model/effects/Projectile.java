@@ -8,11 +8,20 @@ public abstract class Projectile extends GameEffect {
     protected float velocityY;
     protected Vector2 position;
     protected Rectangle hitBox;
+    protected boolean isCritical = false;
 
     public Projectile(float x, float y, float damage) {
         super(damage);
         this.position = new Vector2(x, y);
         this.hitBox = new Rectangle(x, y, 16, 32);
+    }
+
+    public void setCritical(boolean critical) {
+        this.isCritical = critical;
+    }
+
+    public boolean isCritical() {
+        return this.isCritical;
     }
 
     @Override

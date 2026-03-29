@@ -29,9 +29,8 @@ public class PlayerShip extends SpaceShip implements Collidable {
 
     @Override
     public void onCollision(GameEntity other) {
-        // Logic for taking damage from enemies or projectiles
         if (other instanceof EnemyShip) {
-            this.takeDamage(50);
+            this.takeDamage(50); 
         }
     }
     public void move (float direction, float delta) {

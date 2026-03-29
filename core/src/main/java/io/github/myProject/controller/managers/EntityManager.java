@@ -8,7 +8,6 @@ import io.github.myProject.util.Registry;
 
 
 public class EntityManager {
-
     private final Registry<GameEntity> entityRegistry;
     private final Registry<GameEffect> effectRegistry;
     private final FormationManager formationManager;

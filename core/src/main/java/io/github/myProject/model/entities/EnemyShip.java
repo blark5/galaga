@@ -18,6 +18,10 @@ public abstract class EnemyShip extends SpaceShip implements Collidable {
         super(x, y, faction, health, speed);
     }
 
+    public boolean rollCriticalHit() {
+        return false;
+    }
+
     public void setAssignedTile(FormationTile assignedTile) {
         this.assignedTile = assignedTile;
     }
