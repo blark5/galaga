@@ -12,7 +12,7 @@ import static io.github.myProject.util.GameConfig.PLAYER_WIDTH;
 public class PlayerShip extends SpaceShip implements Collidable {
 
     public PlayerShip(float x, float y, Faction faction) {
-        super(x, y, faction, 100, GameConfig.PLAYER_SPEED);
+        super(x, y, faction, 500, GameConfig.PLAYER_SPEED);
         this.hitBox = new Rectangle(x, y, PLAYER_WIDTH, PLAYER_HEIGHT);
     }
 
