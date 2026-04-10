@@ -34,7 +34,7 @@ public class PlayerShipTest {
         assertTrue(playerShip.isAlive(), "PlayerShip should be alive after first hit");
         
         // 2nd taking damage that is lethal
-        playerShip.takeDamage(460);
+        playerShip.takeDamage(460 );
         
         assertEquals(0, playerShip.getHealth(), "Health should not drop below 0");
         assertFalse(playerShip.isAlive(), "PlayerShip should be dead after health drops to 0 or below");
