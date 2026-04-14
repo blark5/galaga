@@ -28,10 +28,13 @@ public class WelcomeScreen extends BaseScreen {
         stage.addActor(table);
 
         TextButton startBtn = new TextButton("Start Game", skin);
+        TextButton statsBtn = new TextButton("Stats", skin);
         TextButton settingsBtn = new TextButton("Settings", skin);
         TextButton exitBtn = new TextButton("Exit", skin);
 
         table.add(startBtn).fillX().pad(10);
+        table.row();
+        table.add(statsBtn).fillX().pad(10);
         table.row();
         table.add(settingsBtn).fillX().pad(10);
         table.row();
@@ -41,6 +44,13 @@ public class WelcomeScreen extends BaseScreen {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 game.setScreen(new GameScreen(game));
+            }
+        });
+
+        statsBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                game.setScreen(new StatsScreen(game));
             }
         });
 

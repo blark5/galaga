@@ -9,11 +9,16 @@ public abstract class Projectile extends GameEffect {
     protected Vector2 position;
     protected Rectangle hitBox;
     protected boolean isCritical = false;
+    protected boolean isPiercing = false;
 
     public Projectile(float x, float y, float damage) {
         super(damage);
         this.position = new Vector2(x, y);
         this.hitBox = new Rectangle(x, y, 16, 32);
+    }
+    
+    public boolean isPiercing() {
+        return isPiercing;
     }
 
     public void setCritical(boolean critical) {

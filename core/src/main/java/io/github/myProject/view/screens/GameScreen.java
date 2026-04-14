@@ -7,6 +7,7 @@ import io.github.myProject.Main;
 import io.github.myProject.controller.managers.GameController;
 import io.github.myProject.util.GameConfig;
 import io.github.myProject.view.renderers.WorldRenderer;
+import io.github.myProject.view.renderers.ScoreRenderer;
 
 /**
  * The MVC View wrapper for the core logic playing field.
@@ -14,13 +15,15 @@ import io.github.myProject.view.renderers.WorldRenderer;
 public class GameScreen extends BaseScreen {
     private final GameController gameController;
     private final WorldRenderer worldRenderer;
+    private final ScoreRenderer scoreRenderer;
 
     public GameScreen(Main game) {
         super(game, new FitViewport(GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT));
         
-        this.gameController = new GameController("levels.txt");
+        this.gameController = new GameController("levels.txt", game.getHighscoreDataHolder());
 
         this.worldRenderer = new WorldRenderer(gameController, viewport);
+        this.scoreRenderer = new ScoreRenderer(gameController.getScoreManager());
     }
 
     @Override
@@ -34,10 +37,14 @@ public class GameScreen extends BaseScreen {
 
         // 3. Draw the resulting logic onto the screen
         worldRenderer.render(delta);
+        
+        // 4. Draw UI
+        scoreRenderer.render();
     }
 
     @Override
     public void dispose() {
         worldRenderer.dispose();
+        scoreRenderer.dispose();
     }
 }

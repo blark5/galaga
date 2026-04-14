@@ -14,4 +14,9 @@ public class Butterfly extends EnemyShip {
         // Butterflies are vicious! 25% chance to land a critical strike!
         return com.badlogic.gdx.math.MathUtils.randomBoolean(0.25f);
     }
+
+    @Override
+    public int getPointValue() {
+        return 500;
+    }
 }

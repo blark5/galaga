@@ -59,4 +59,6 @@ public abstract class EnemyShip extends SpaceShip implements Collidable {
     public void setMoveStrategy(MoveStrategy ms) {
         this.moveStrategy = ms;
     }
+
+    public abstract int getPointValue();
 }

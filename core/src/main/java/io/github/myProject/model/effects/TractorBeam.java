@@ -5,8 +5,8 @@ import io.github.myProject.model.entities.GameEntity;
 
 public class TractorBeam extends AreaEffect {
 
-    public TractorBeam(float damage, float radius, float duration) {
-        super(damage, radius, duration);
+    public TractorBeam(float x, float y) {
+        super(x, y, 0f, 60f, 2.0f);
     }
 
     @Override

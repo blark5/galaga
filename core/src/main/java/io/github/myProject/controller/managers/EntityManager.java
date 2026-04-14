@@ -11,11 +11,15 @@ public class EntityManager {
     private final Registry<GameEntity> entityRegistry;
     private final Registry<GameEffect> effectRegistry;
     private final FormationManager formationManager;
+    private final io.github.myProject.model.ScoreManager scoreManager;
+    private final io.github.myProject.controller.managers.factory.EffectCreator effectCreator;
 
-    public EntityManager(FormationManager formationManager) {
+    public EntityManager(FormationManager formationManager, io.github.myProject.model.ScoreManager scoreManager, io.github.myProject.controller.managers.factory.EffectCreator effectCreator) {
         this.entityRegistry = new Registry<>();
         this.effectRegistry = new Registry<>();
         this.formationManager = formationManager;
+        this.scoreManager = scoreManager;
+        this.effectCreator = effectCreator;
     }
 
     public void update(float delta) {
@@ -25,6 +29,11 @@ public class EntityManager {
                 if (e instanceof EnemyShip) {
                     EnemyShip ship = (EnemyShip) e;
                     formationManager.freeSlot(ship.getAssignedTile());
+                    scoreManager.registerKill(ship.getClass().getSimpleName(), ship.getPointValue());
+                    effectRegistry.register(effectCreator.create("Explosion", e.getPosition().x, e.getPosition().y - 15f));
+                }
+                if (e instanceof io.github.myProject.model.entities.PlayerShip) {
+                    effectRegistry.register(effectCreator.create("PlayerExplosion", e.getPosition().x, e.getPosition().y - 15f));
                 }
                 entityRegistry.unregister(e);
             }
@@ -33,6 +42,12 @@ public class EntityManager {
         effectRegistry.updateAll(fx -> {
             if (fx instanceof io.github.myProject.model.effects.Projectile) {
                 ((io.github.myProject.model.effects.Projectile) fx).move(delta);
+            } else if (fx instanceof io.github.myProject.model.effects.AreaEffect) {
+                io.github.myProject.model.effects.AreaEffect ae = (io.github.myProject.model.effects.AreaEffect) fx;
+                ae.update(delta);
+                if (ae.isFinished()) {
+                    effectRegistry.unregister(ae);
+                }
             }
         });
     }

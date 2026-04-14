@@ -31,6 +31,16 @@ public class CollisionManager {
                         }
                     }
                 }
+            } else if (effect instanceof io.github.myProject.model.effects.AreaEffect) {
+                io.github.myProject.model.effects.AreaEffect ae = (io.github.myProject.model.effects.AreaEffect) effect;
+                for (int j = 0; j < entities.size; j++) {
+                    GameEntity e = entities.get(j);
+                    if (e.isAlive() && ae.getOwnerFaction() != e.getFaction()) {
+                        if (ae.isInside(e)) {
+                            ae.applyEffect(e);
+                        }
+                    }
+                }
             }
         }
         effects.end();
@@ -59,6 +69,8 @@ public class CollisionManager {
         p.applyEffect((GameEntity) target);
 
         // Remove projectile safely
-        registry.unregister((GameEffect) p);
+        if (!p.isPiercing()) {
+            registry.unregister((GameEffect) p);
+        }
     }
 }

@@ -69,7 +69,7 @@ public class WorldRenderer {
             }
         }
 
-        // 3. Draw Projectiles
+        // 3. Draw Effects (Projectiles and AreaEffects)
         var effects = gameController.getEntityManager().getEffectRegistry().getItems();
         for (int i = 0; i < effects.size; i++) {
             GameEffect effect = effects.get(i);
@@ -78,8 +78,30 @@ public class WorldRenderer {
                 TextureRegion bulletTex = (p.getOwnerFaction() == Faction.PLAYER) 
                                         ? textures.playerBullet : textures.enemyBullet;
                 
-                batch.draw(bulletTex, p.getHitBox().x, p.getHitBox().y, 
-                    p.getHitBox().width, p.getHitBox().height);
+                if (p instanceof io.github.myProject.model.effects.ArmorPiercingSlug) {
+                    batch.setColor(1.0f, 0.4f, 0.0f, 1.0f); // Bright fast orange tint
+                    batch.draw(bulletTex, p.getHitBox().x, p.getHitBox().y, 
+                        p.getHitBox().width, p.getHitBox().height * 1.5f); // Visually elongated
+                    batch.setColor(com.badlogic.gdx.graphics.Color.WHITE); // Reset
+                } else {
+                    batch.draw(bulletTex, p.getHitBox().x, p.getHitBox().y, 
+                        p.getHitBox().width, p.getHitBox().height);
+                }
+            } else if (effect instanceof io.github.myProject.model.effects.AreaEffect) {
+                io.github.myProject.model.effects.AreaEffect ae = (io.github.myProject.model.effects.AreaEffect) effect;
+                if (ae instanceof io.github.myProject.model.effects.Explosion) {
+                    TextureRegion frame;
+                    if (ae instanceof io.github.myProject.model.effects.PlayerExplosion) {
+                        frame = textures.playerExplosion.getKeyFrame(ae.getStateTime());
+                    } else {
+                        frame = textures.enemyExplosion.getKeyFrame(ae.getStateTime());
+                    }
+                    
+                    if (frame != null) {
+                        float size = ae.getRadius() * 2;
+                        batch.draw(frame, ae.getX() - ae.getRadius(), ae.getY() - ae.getRadius(), size, size);
+                    }
+                }
             }
         }
 

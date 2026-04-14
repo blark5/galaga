@@ -27,7 +27,8 @@ public class FireCommand implements Command {
             float spawnX = player.getPosition().x + (io.github.myProject.util.GameConfig.PLAYER_WIDTH / 2f) - 8f;
             float spawnY = player.getPosition().y + io.github.myProject.util.GameConfig.PLAYER_HEIGHT;
 
-            GameEffect laser = (GameEffect) effectCreator.create("PlasmaBolt", spawnX, spawnY);
+            String effectType = Math.random() < 0.2 ? "ArmorPiercingSlug" : "PlasmaBolt";
+            GameEffect laser = (GameEffect) effectCreator.create(effectType, spawnX, spawnY);
             
             if (laser != null) {
                 if (laser instanceof io.github.myProject.model.effects.Projectile) {

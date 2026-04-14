@@ -4,6 +4,8 @@ package io.github.myProject.controller.managers;
 import io.github.myProject.controller.input.InputInvoker;
 import io.github.myProject.controller.managers.factory.EffectCreator;
 import io.github.myProject.model.entities.PlayerShip;
+import io.github.myProject.model.ScoreManager;
+import io.github.myProject.model.HighscoreDataHolder;
 import io.github.myProject.util.Faction;
 
 /**
@@ -18,13 +20,20 @@ public class GameController {
     private final EffectCreator effectCreator;
     private final EnemyAIController enemyAIController; // Governs dynamic swarm tactics
     
+    private final ScoreManager scoreManager;
+    private final HighscoreDataHolder highscoreDataHolder;
+    
     private final InputInvoker inputInvoker;
     private final PlayerShip player;
 
-    public GameController(String levelFilePath) {
+    public GameController(String levelFilePath, HighscoreDataHolder globalStats) {
+        this.scoreManager = new ScoreManager();
+        this.highscoreDataHolder = globalStats;
+        this.scoreManager.addObserver(this.highscoreDataHolder);
+        
         this.formationManager = new FormationManager();
-        this.entityManager = new EntityManager(this.formationManager);
         this.effectCreator = new EffectCreator();
+        this.entityManager = new EntityManager(this.formationManager, this.scoreManager, this.effectCreator);
         
         this.enemyAIController = new EnemyAIController(this.entityManager, this.formationManager, this.effectCreator);
         
@@ -55,9 +64,17 @@ public class GameController {
         entityManager.update(delta);
         
         // 6. Detect and resolve Hits/Collisions
+        // 6. Detect and resolve Hits/Collisions
         collisionManager.resolve(entityManager.getEntityRegistry(), entityManager.getEffectRegistry());
     }
 
+    public ScoreManager getScoreManager() {
+        return scoreManager;
+    }
+
+    public HighscoreDataHolder getHighscoreDataHolder() {
+        return highscoreDataHolder;
+    }
 
     public EntityManager getEntityManager() {
         return entityManager;
