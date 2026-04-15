@@ -10,6 +10,11 @@ import static io.github.myProject.util.GameConfig.PLAYER_HEIGHT;
 import static io.github.myProject.util.GameConfig.PLAYER_WIDTH;
 
 public class PlayerShip extends SpaceShip implements Collidable {
+    public enum State {
+        NORMAL, BEING_CAPTURED, CAPTURED, DUAL
+    }
+    
+    private State state = State.NORMAL;
 
     public PlayerShip(float x, float y, Faction faction) {
         super(x, y, faction, 500, GameConfig.PLAYER_SPEED);
@@ -18,7 +23,24 @@ public class PlayerShip extends SpaceShip implements Collidable {
 
     @Override
     public void update(float delta) {
+        if (state == State.DUAL) {
+            this.hitBox.setSize(PLAYER_WIDTH * 2, PLAYER_HEIGHT);
+        } else {
+            this.hitBox.setSize(PLAYER_WIDTH, PLAYER_HEIGHT);
+        }
         this.hitBox.setPosition(position.x, position.y);
+    }
+
+    public State getState() { return state; }
+    public void setState(State state) { this.state = state; }
+
+    @Override
+    public void takeDamage(int amount) {
+        if (state == State.DUAL) {
+            this.state = State.NORMAL; // Just lose the second ship instead of dying
+        } else {
+            super.takeDamage(amount);
+        }
     }
 
 
@@ -34,11 +56,15 @@ public class PlayerShip extends SpaceShip implements Collidable {
         }
     }
     public void move (float direction, float delta) {
+        if (state == State.CAPTURED || state == State.BEING_CAPTURED) return; // Locked out
+        
         float nextX = this.position.x + (direction * GameConfig.PLAYER_SPEED * delta);
+        float limitWidth = (state == State.DUAL) ? PLAYER_WIDTH * 2 : PLAYER_WIDTH;
+        
         this.position.x = MathUtils.clamp( // so that we don't get ouside the borders
                 nextX,
                 0,
-                GameConfig.WORLD_WIDTH - PLAYER_WIDTH
+                GameConfig.WORLD_WIDTH - limitWidth
         );
     }
 }

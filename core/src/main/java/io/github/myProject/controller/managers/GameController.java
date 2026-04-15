@@ -23,8 +23,11 @@ public class GameController {
     private final ScoreManager scoreManager;
     private final HighscoreDataHolder highscoreDataHolder;
     
-    private final InputInvoker inputInvoker;
-    private final PlayerShip player;
+    private InputInvoker inputInvoker;
+    private PlayerShip player;
+    
+    private int lives = 3;
+    private float respawnTimer = 0f;
 
     public GameController(String levelFilePath, HighscoreDataHolder globalStats) {
         this.scoreManager = new ScoreManager();
@@ -48,8 +51,19 @@ public class GameController {
     }
 
     public void update(float delta) {
-        // 1. Process Keyboard Input
-        inputInvoker.handleInput(delta);
+        if (!player.isAlive() || player.getState() == PlayerShip.State.CAPTURED) {
+            respawnTimer += delta;
+            if (respawnTimer >= 2.0f && lives > 0) {
+                lives--;
+                this.player = new PlayerShip(300, 50, Faction.PLAYER);
+                this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager);
+                this.entityManager.addEntity(this.player);
+                respawnTimer = 0f;
+            }
+        } else {
+            // 1. Process Keyboard Input
+            inputInvoker.handleInput(delta);
+        }
         
         // 2. Progress the Level (Spawn waves, check if waves are dead)
         levelManager.update(delta);
@@ -64,8 +78,11 @@ public class GameController {
         entityManager.update(delta);
         
         // 6. Detect and resolve Hits/Collisions
-        // 6. Detect and resolve Hits/Collisions
         collisionManager.resolve(entityManager.getEntityRegistry(), entityManager.getEffectRegistry());
+    }
+
+    public int getLives() {
+        return lives;
     }
 
     public ScoreManager getScoreManager() {

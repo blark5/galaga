@@ -15,8 +15,10 @@ public class TextureManager {
     public final Animation<TextureRegion> playerIdle;
     public final Animation<TextureRegion> beeFlapping;
     public final Animation<TextureRegion> butterflyFlapping;
+    public final Animation<TextureRegion> bossFlapping;
     public final Animation<TextureRegion> enemyExplosion;
     public final Animation<TextureRegion> playerExplosion;
+    public final Animation<TextureRegion> tractorBeam;
     
     public final TextureRegion playerBullet;
     public final TextureRegion enemyBullet;
@@ -28,12 +30,18 @@ public class TextureManager {
         // Enemies 2-frame flapping loops, 0.4 seconds per frame
         beeFlapping = buildLoop("bee.png", "bee_flapping.png", 0.4f);
         butterflyFlapping = buildLoop("butterfly.png", "butterfly_flapping.png", 0.4f);
+        bossFlapping = buildLoop("boss.png", "boss_flapping.png", 0.4f);
         
         // static textures
         playerBullet = loadFilteredRegion("player_bullet.png");
         enemyBullet = loadFilteredRegion("enemy_bullet.png");
         
-        // Explosions not loops!
+        // Effects & Explosions
+        tractorBeam = new Animation<>(0.1f, 
+                loadFilteredRegion("tractor_beam_1.png"), loadFilteredRegion("tractor_beam_2.png"),
+                loadFilteredRegion("tractor_beam_3.png"));
+        tractorBeam.setPlayMode(Animation.PlayMode.LOOP);
+        
         enemyExplosion = new Animation<>(0.08f, 
                 loadFilteredRegion("explosion_1.png"), loadFilteredRegion("explosion_2.png"),
                 loadFilteredRegion("explosion_3.png"), loadFilteredRegion("explosion_4.png"),

@@ -44,10 +44,14 @@ public class WorldRenderer {
 
         // 1. Draw Player
         PlayerShip player = gameController.getPlayer();
-        if (player.isAlive()) {
+        if (player.isAlive() && player.getState() != PlayerShip.State.CAPTURED) {
             TextureRegion currentFrame = textures.playerIdle.getKeyFrame(stateTime);
-            batch.draw(currentFrame, player.getPosition().x, player.getPosition().y, 
-                player.getHitBox().width, player.getHitBox().height);
+            if (player.getState() == PlayerShip.State.DUAL) {
+                batch.draw(currentFrame, player.getPosition().x, player.getPosition().y, io.github.myProject.util.GameConfig.PLAYER_WIDTH, player.getHitBox().height);
+                batch.draw(currentFrame, player.getPosition().x + io.github.myProject.util.GameConfig.PLAYER_WIDTH, player.getPosition().y, io.github.myProject.util.GameConfig.PLAYER_WIDTH, player.getHitBox().height);
+            } else {
+                batch.draw(currentFrame, player.getPosition().x, player.getPosition().y, player.getHitBox().width, player.getHitBox().height);
+            }
         }
 
         // 2. Draw Enemy Fleet Array
@@ -61,11 +65,25 @@ public class WorldRenderer {
                 frame = textures.beeFlapping.getKeyFrame(stateTime);
             } else if (entity instanceof Butterfly) {
                 frame = textures.butterflyFlapping.getKeyFrame(stateTime);
-            } 
+            } else if (entity instanceof io.github.myProject.model.entities.Boss) {
+                frame = textures.bossFlapping.getKeyFrame(stateTime);
+            }
             
             if (frame != null) {
                 batch.draw(frame, entity.getPosition().x, entity.getPosition().y, 
                     entity.getHitBox().width, entity.getHitBox().height);
+            }
+            
+            // Draw Captured ship on boss if it exists
+            if (entity instanceof io.github.myProject.model.entities.Boss) {
+                io.github.myProject.model.entities.Boss b = (io.github.myProject.model.entities.Boss) entity;
+                if (b.getCapturedPrize() != null) {
+                    TextureRegion pFrame = textures.playerIdle.getKeyFrame(stateTime);
+                    PlayerShip cp = b.getCapturedPrize();
+                    batch.setColor(1f, 0.3f, 0.3f, 1f); // Red tint for captured
+                    batch.draw(pFrame, cp.getPosition().x, cp.getPosition().y, io.github.myProject.util.GameConfig.PLAYER_WIDTH, io.github.myProject.util.GameConfig.PLAYER_HEIGHT);
+                    batch.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+                }
             }
         }
 
@@ -100,6 +118,11 @@ public class WorldRenderer {
                     if (frame != null) {
                         float size = ae.getRadius() * 2;
                         batch.draw(frame, ae.getX() - ae.getRadius(), ae.getY() - ae.getRadius(), size, size);
+                    }
+                } else if (ae instanceof io.github.myProject.model.effects.TractorBeam) {
+                    TextureRegion frame = textures.tractorBeam.getKeyFrame(ae.getStateTime());
+                    if (frame != null) {
+                        batch.draw(frame, ae.getX() - ae.getRadius(), ae.getY() - ae.getRadius(), ae.getRadius()*2, ae.getRadius()*2);
                     }
                 }
             }

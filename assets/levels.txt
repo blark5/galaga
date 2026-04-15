@@ -1,4 +1,4 @@
 # Format: WAVE_NUMBER: TYPE,COUNT; TYPE,COUNT
-1: Bee,10; Butterfly,10
+1: Bee,10; Butterfly,10; Boss,10
 2: Bee,15; Butterfly,10
 3: Bee, 20; Butterfly,10

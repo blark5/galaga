@@ -31,6 +31,22 @@ public class EntityManager {
                     formationManager.freeSlot(ship.getAssignedTile());
                     scoreManager.registerKill(ship.getClass().getSimpleName(), ship.getPointValue());
                     effectRegistry.register(effectCreator.create("Explosion", e.getPosition().x, e.getPosition().y - 15f));
+                    
+                    if (e instanceof io.github.myProject.model.entities.Boss) {
+                        io.github.myProject.model.entities.Boss boss = (io.github.myProject.model.entities.Boss) e;
+                        if (boss.getCapturedPrize() != null) {
+                            Array<io.github.myProject.model.entities.PlayerShip> players = new Array<>();
+                            getEntitiesByType(io.github.myProject.model.entities.PlayerShip.class, players);
+                            for (io.github.myProject.model.entities.PlayerShip p : players) {
+                                if (p.isAlive() && p.getState() == io.github.myProject.model.entities.PlayerShip.State.NORMAL) {
+                                    p.setState(io.github.myProject.model.entities.PlayerShip.State.DUAL);
+                                    // free the captured ship entirely
+                                    entityRegistry.unregister(boss.getCapturedPrize());
+                                    break;
+                                }
+                            }
+                        }
+                    }
                 }
                 if (e instanceof io.github.myProject.model.entities.PlayerShip) {
                     effectRegistry.register(effectCreator.create("PlayerExplosion", e.getPosition().x, e.getPosition().y - 15f));

@@ -16,7 +16,7 @@ public class FormationManager {
         for (int i = 0; i < 40; i++) {
             int row = i / 10;
             int col = i % 10;
-            String type = (row == 0) ? "BossGalaga" : (row == 1) ? "Butterfly" : "Bee";
+            String type = (row == 0) ? "Boss" : (row == 1) ? "Butterfly" : "Bee";
             tiles[i] = new FormationTile(col * GameConfig.TILE_SIZE, (3 - row) * GameConfig.TILE_SIZE, type);
         }
     }

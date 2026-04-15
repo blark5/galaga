@@ -7,7 +7,7 @@ import io.github.myProject.model.level.FormationTile;
 
 public abstract class EnemyShip extends SpaceShip implements Collidable {
     public enum ActionState {
-        IN_FORMATION, DIVING, RETURNING
+        IN_FORMATION, DIVING, RETURNING, USING_TRACTOR_BEAM, RETURNING_WITH_CAPTURE
     }
 
     protected MoveStrategy moveStrategy;

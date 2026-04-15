@@ -75,7 +75,11 @@ public class EnemyAIController {
         if (eligibleDivers.size > 0) {
             EnemyShip chosen = eligibleDivers.random();
             chosen.setCurrentState(EnemyShip.ActionState.DIVING);
-            chosen.setMoveStrategy(new DiveStrategy());
+            if (chosen instanceof io.github.myProject.model.entities.Boss) {
+                chosen.setMoveStrategy(new io.github.myProject.model.movement.BossAttackStrategy(effectCreator, entityManager));
+            } else {
+                chosen.setMoveStrategy(new DiveStrategy());
+            }
         }
     }
 
@@ -83,6 +87,7 @@ public class EnemyAIController {
         eligibleShooters.clear();
         for (GameEntity entity : entities) {
             if (entity instanceof EnemyShip && entity.isAlive()) {
+                if (entity instanceof io.github.myProject.model.entities.Boss) continue; // Boss does not shoot standard bullets
                 EnemyShip ship = (EnemyShip) entity;
                 if (ship.getCurrentState() == EnemyShip.ActionState.DIVING) {
                     eligibleShooters.add(ship);
