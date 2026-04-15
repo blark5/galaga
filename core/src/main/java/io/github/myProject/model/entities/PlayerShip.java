@@ -7,42 +7,43 @@ import io.github.myProject.util.Faction;
 import io.github.myProject.util.GameConfig;
 
 import static io.github.myProject.util.GameConfig.PLAYER_HEIGHT;
-import static io.github.myProject.util.GameConfig.PLAYER_WIDTH;
+import io.github.myProject.model.entities.state.PlayerState;
+import io.github.myProject.model.entities.state.NormalState;
+
+import io.github.myProject.controller.managers.factory.EffectCreator;
+import io.github.myProject.controller.managers.EntityManager;
 
 public class PlayerShip extends SpaceShip implements Collidable {
-    public enum State {
-        NORMAL, BEING_CAPTURED, CAPTURED, DUAL
-    }
     
-    private State state = State.NORMAL;
+    private PlayerState currentState = new NormalState();
 
     public PlayerShip(float x, float y, Faction faction) {
-        super(x, y, faction, 500, GameConfig.PLAYER_SPEED);
-        this.hitBox = new Rectangle(x, y, PLAYER_WIDTH, PLAYER_HEIGHT);
+        super(x, y, faction, GameConfig.PLAYER_HEALTH, GameConfig.PLAYER_SPEED);
+        this.hitBox = new Rectangle(x, y, GameConfig.PLAYER_WIDTH, GameConfig.PLAYER_HEIGHT);
     }
 
     @Override
     public void update(float delta) {
-        if (state == State.DUAL) {
-            this.hitBox.setSize(PLAYER_WIDTH * 2, PLAYER_HEIGHT);
-        } else {
-            this.hitBox.setSize(PLAYER_WIDTH, PLAYER_HEIGHT);
-        }
-        this.hitBox.setPosition(position.x, position.y);
+        currentState.update(this, delta);
     }
 
-    public State getState() { return state; }
-    public void setState(State state) { this.state = state; }
+    public void changeState(PlayerState newState) {
+        this.currentState = newState;
+    }
+
+    public String getStateType() {
+        return currentState.getStateType();
+    }
+    
+    // Provide a convenience method to check state without string mapping issues
+    public boolean isInState(String type) {
+        return currentState.getStateType().equals(type);
+    }
 
     @Override
     public void takeDamage(int amount) {
-        if (state == State.DUAL) {
-            this.state = State.NORMAL; // Just lose the second ship instead of dying
-        } else {
-            super.takeDamage(amount);
-        }
+        currentState.takeDamage(this, amount);
     }
-
 
     @Override
     public Rectangle getHitBox() {
@@ -51,20 +52,14 @@ public class PlayerShip extends SpaceShip implements Collidable {
 
     @Override
     public void onCollision(GameEntity other) {
-        if (other instanceof EnemyShip) {
-            this.takeDamage(50); 
-        }
+        currentState.onCollision(this, other);
     }
+
     public void move (float direction, float delta) {
-        if (state == State.CAPTURED || state == State.BEING_CAPTURED) return; // Locked out
-        
-        float nextX = this.position.x + (direction * GameConfig.PLAYER_SPEED * delta);
-        float limitWidth = (state == State.DUAL) ? PLAYER_WIDTH * 2 : PLAYER_WIDTH;
-        
-        this.position.x = MathUtils.clamp( // so that we don't get ouside the borders
-                nextX,
-                0,
-                GameConfig.WORLD_WIDTH - limitWidth
-        );
+        currentState.move(this, direction, delta);
+    }
+
+    public void fire(EffectCreator effectCreator, EntityManager entityManager, String effectType, float spawnX, float spawnY) {
+        currentState.fire(this, effectCreator, entityManager, effectType, spawnX, spawnY);
     }
 }

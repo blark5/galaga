@@ -7,6 +7,12 @@ import io.github.myProject.model.entities.EnemyShip;
 import io.github.myProject.util.Registry;
 
 
+import io.github.myProject.model.entities.PlayerShip;
+import io.github.myProject.model.entities.Boss;
+import io.github.myProject.model.entities.state.NormalState;
+import io.github.myProject.model.entities.state.DualState;
+import io.github.myProject.util.GameConfig;
+
 public class EntityManager {
     private final Registry<GameEntity> entityRegistry;
     private final Registry<GameEffect> effectRegistry;
@@ -32,23 +38,30 @@ public class EntityManager {
                     scoreManager.registerKill(ship.getClass().getSimpleName(), ship.getPointValue());
                     effectRegistry.register(effectCreator.create("Explosion", e.getPosition().x, e.getPosition().y - 15f));
                     
-                    if (e instanceof io.github.myProject.model.entities.Boss) {
-                        io.github.myProject.model.entities.Boss boss = (io.github.myProject.model.entities.Boss) e;
+                    if (e instanceof Boss) {
+                        Boss boss = (Boss) e;
                         if (boss.getCapturedPrize() != null) {
-                            Array<io.github.myProject.model.entities.PlayerShip> players = new Array<>();
-                            getEntitiesByType(io.github.myProject.model.entities.PlayerShip.class, players);
-                            for (io.github.myProject.model.entities.PlayerShip p : players) {
-                                if (p.isAlive() && p.getState() == io.github.myProject.model.entities.PlayerShip.State.NORMAL) {
-                                    p.setState(io.github.myProject.model.entities.PlayerShip.State.DUAL);
-                                    // free the captured ship entirely
-                                    entityRegistry.unregister(boss.getCapturedPrize());
-                                    break;
+                            PlayerShip captured = boss.getCapturedPrize();
+                            if (captured.isInState("BEING_CAPTURED")) {
+                                captured.changeState(new NormalState()); // Free them immediately!
+                                boss.setCapturedPrize(null);
+                            } else {
+                                Array<PlayerShip> players = new Array<>();
+                                getEntitiesByType(PlayerShip.class, players);
+                                for (PlayerShip p : players) {
+                                    if (p.isAlive() && p.isInState("NORMAL")) {
+                                        p.changeState(new DualState());
+                                        p.setHealth(GameConfig.PLAYER_HEALTH);
+                                        // free the captured ship entirely
+                                        entityRegistry.unregister(captured);
+                                        break;
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                if (e instanceof io.github.myProject.model.entities.PlayerShip) {
+                if (e instanceof PlayerShip) {
                     effectRegistry.register(effectCreator.create("PlayerExplosion", e.getPosition().x, e.getPosition().y - 15f));
                 }
                 entityRegistry.unregister(e);

@@ -12,6 +12,15 @@ import io.github.myProject.model.entities.PlayerShip;
 import io.github.myProject.model.effects.Projectile;
 import io.github.myProject.util.Faction;
 
+import com.badlogic.gdx.graphics.Color;
+import io.github.myProject.model.entities.Boss;
+import io.github.myProject.model.effects.AreaEffect;
+import io.github.myProject.model.effects.Explosion;
+import io.github.myProject.model.effects.PlayerExplosion;
+import io.github.myProject.model.effects.TractorBeam;
+import io.github.myProject.model.effects.ArmorPiercingSlug;
+import io.github.myProject.util.GameConfig;
+
 /**
  * rendering
  */
@@ -44,11 +53,11 @@ public class WorldRenderer {
 
         // 1. Draw Player
         PlayerShip player = gameController.getPlayer();
-        if (player.isAlive() && player.getState() != PlayerShip.State.CAPTURED) {
+        if (player.isAlive() && !player.isInState("CAPTURED")) {
             TextureRegion currentFrame = textures.playerIdle.getKeyFrame(stateTime);
-            if (player.getState() == PlayerShip.State.DUAL) {
-                batch.draw(currentFrame, player.getPosition().x, player.getPosition().y, io.github.myProject.util.GameConfig.PLAYER_WIDTH, player.getHitBox().height);
-                batch.draw(currentFrame, player.getPosition().x + io.github.myProject.util.GameConfig.PLAYER_WIDTH, player.getPosition().y, io.github.myProject.util.GameConfig.PLAYER_WIDTH, player.getHitBox().height);
+            if (player.isInState("DUAL")) {
+                batch.draw(currentFrame, player.getPosition().x, player.getPosition().y, GameConfig.PLAYER_WIDTH, player.getHitBox().height);
+                batch.draw(currentFrame, player.getPosition().x + GameConfig.PLAYER_WIDTH, player.getPosition().y, GameConfig.PLAYER_WIDTH, player.getHitBox().height);
             } else {
                 batch.draw(currentFrame, player.getPosition().x, player.getPosition().y, player.getHitBox().width, player.getHitBox().height);
             }
@@ -65,7 +74,7 @@ public class WorldRenderer {
                 frame = textures.beeFlapping.getKeyFrame(stateTime);
             } else if (entity instanceof Butterfly) {
                 frame = textures.butterflyFlapping.getKeyFrame(stateTime);
-            } else if (entity instanceof io.github.myProject.model.entities.Boss) {
+            } else if (entity instanceof Boss) {
                 frame = textures.bossFlapping.getKeyFrame(stateTime);
             }
             
@@ -75,14 +84,14 @@ public class WorldRenderer {
             }
             
             // Draw Captured ship on boss if it exists
-            if (entity instanceof io.github.myProject.model.entities.Boss) {
-                io.github.myProject.model.entities.Boss b = (io.github.myProject.model.entities.Boss) entity;
-                if (b.getCapturedPrize() != null) {
+            if (entity instanceof Boss) {
+                Boss b = (Boss) entity;
+                if (b.getCapturedPrize() != null && b.getCapturedPrize().isInState("CAPTURED")) {
                     TextureRegion pFrame = textures.playerIdle.getKeyFrame(stateTime);
                     PlayerShip cp = b.getCapturedPrize();
                     batch.setColor(1f, 0.3f, 0.3f, 1f); // Red tint for captured
-                    batch.draw(pFrame, cp.getPosition().x, cp.getPosition().y, io.github.myProject.util.GameConfig.PLAYER_WIDTH, io.github.myProject.util.GameConfig.PLAYER_HEIGHT);
-                    batch.setColor(com.badlogic.gdx.graphics.Color.WHITE);
+                    batch.draw(pFrame, cp.getPosition().x, cp.getPosition().y, GameConfig.PLAYER_WIDTH, GameConfig.PLAYER_HEIGHT);
+                    batch.setColor(Color.WHITE);
                 }
             }
         }
@@ -96,20 +105,20 @@ public class WorldRenderer {
                 TextureRegion bulletTex = (p.getOwnerFaction() == Faction.PLAYER) 
                                         ? textures.playerBullet : textures.enemyBullet;
                 
-                if (p instanceof io.github.myProject.model.effects.ArmorPiercingSlug) {
+                if (p instanceof ArmorPiercingSlug) {
                     batch.setColor(1.0f, 0.4f, 0.0f, 1.0f); // Bright fast orange tint
                     batch.draw(bulletTex, p.getHitBox().x, p.getHitBox().y, 
                         p.getHitBox().width, p.getHitBox().height * 1.5f); // Visually elongated
-                    batch.setColor(com.badlogic.gdx.graphics.Color.WHITE); // Reset
+                    batch.setColor(Color.WHITE); // Reset
                 } else {
                     batch.draw(bulletTex, p.getHitBox().x, p.getHitBox().y, 
                         p.getHitBox().width, p.getHitBox().height);
                 }
-            } else if (effect instanceof io.github.myProject.model.effects.AreaEffect) {
-                io.github.myProject.model.effects.AreaEffect ae = (io.github.myProject.model.effects.AreaEffect) effect;
-                if (ae instanceof io.github.myProject.model.effects.Explosion) {
+            } else if (effect instanceof AreaEffect) {
+                AreaEffect ae = (AreaEffect) effect;
+                if (ae instanceof Explosion) {
                     TextureRegion frame;
-                    if (ae instanceof io.github.myProject.model.effects.PlayerExplosion) {
+                    if (ae instanceof PlayerExplosion) {
                         frame = textures.playerExplosion.getKeyFrame(ae.getStateTime());
                     } else {
                         frame = textures.enemyExplosion.getKeyFrame(ae.getStateTime());
@@ -119,7 +128,7 @@ public class WorldRenderer {
                         float size = ae.getRadius() * 2;
                         batch.draw(frame, ae.getX() - ae.getRadius(), ae.getY() - ae.getRadius(), size, size);
                     }
-                } else if (ae instanceof io.github.myProject.model.effects.TractorBeam) {
+                } else if (ae instanceof TractorBeam) {
                     TextureRegion frame = textures.tractorBeam.getKeyFrame(ae.getStateTime());
                     if (frame != null) {
                         batch.draw(frame, ae.getX() - ae.getRadius(), ae.getY() - ae.getRadius(), ae.getRadius()*2, ae.getRadius()*2);

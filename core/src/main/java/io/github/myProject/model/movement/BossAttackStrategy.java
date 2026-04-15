@@ -11,6 +11,7 @@ import io.github.myProject.util.GameConfig;
 public class BossAttackStrategy implements MoveStrategy {
     private float stateTime = 0f;
     private boolean beamFired = false;
+    private GameEffect activeBeam = null;
     private final EffectCreator effectCreator;
     private final EntityManager entityManager;
 
@@ -27,7 +28,7 @@ public class BossAttackStrategy implements MoveStrategy {
         }
         Boss boss = (Boss) enemy;
 
-        if (enemy.getPosition().y > 300 && !beamFired) {
+        if (enemy.getPosition().y > 180 && !beamFired) {
             enemy.getPosition().y -= enemy.getSpeed() * delta;
         } else {
             if (!beamFired) {
@@ -35,6 +36,7 @@ public class BossAttackStrategy implements MoveStrategy {
                 GameEffect beam = (GameEffect) effectCreator.create("TractorBeam", boss.getPosition().x + GameConfig.TILE_SIZE/2f, boss.getPosition().y - 120f);
                 if (beam != null) {
                     entityManager.addEffect(beam);
+                    this.activeBeam = beam;
                 }
                 beamFired = true;
                 boss.setCurrentState(EnemyShip.ActionState.USING_TRACTOR_BEAM);
@@ -42,13 +44,28 @@ public class BossAttackStrategy implements MoveStrategy {
             } else {
                 stateTime += delta;
                 
+                if (boss.getCapturedPrize() == null) {
+                    com.badlogic.gdx.utils.Array<PlayerShip> players = new com.badlogic.gdx.utils.Array<>();
+                    entityManager.getEntitiesByType(PlayerShip.class, players);
+                    for (PlayerShip p : players) {
+                        if (p.isAlive() && p.isInState("BEING_CAPTURED")) {
+                            boss.setCapturedPrize(p);
+                            break;
+                        }
+                    }
+                }
+                
                 if (boss.getCapturedPrize() != null) {
-                    if (boss.getCapturedPrize().getState() == PlayerShip.State.CAPTURED) {
-                         // Drag down together
+                    if (boss.getCapturedPrize().isInState("CAPTURED")) {
+                         if (activeBeam != null) {
+                             entityManager.getEffectRegistry().unregister(activeBeam);
+                             activeBeam = null;
+                         }
+                         // Drag down together through the bottom of the screen
                          enemy.getPosition().y -= (enemy.getSpeed() * 0.5f) * delta;
                          if (enemy.getPosition().y < -100) {
                              enemy.getPosition().y = GameConfig.WORLD_HEIGHT + 100f;
-                             boss.setCurrentState(EnemyShip.ActionState.RETURNING_WITH_CAPTURE);
+                             boss.setCurrentState(EnemyShip.ActionState.RETURNING);
                          }
                     }
                 } else if (stateTime > 3.0f) {

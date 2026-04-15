@@ -72,6 +72,7 @@ public class LevelManager {
     }
 
     private void spawnWave(Wave wave) {
+        formationManager.resetCascade();
         for (Map.Entry<String, Integer> entry : wave.enemyCounts().entrySet()) {
             for (int i = 0; i < entry.getValue(); i++) {
                 FormationTile tile = formationManager.getAvailableTile(entry.getKey());

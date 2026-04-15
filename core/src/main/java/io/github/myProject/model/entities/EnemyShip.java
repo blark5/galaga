@@ -40,6 +40,12 @@ public abstract class EnemyShip extends SpaceShip implements Collidable {
 
     @Override
     public void onCollision(GameEntity other) {
+        if (other instanceof PlayerShip) {
+            PlayerShip player = (PlayerShip) other;
+            if (player.isInState("BEING_CAPTURED") || player.isInState("CAPTURED")) {
+                return;
+            }
+        }
         this.setAlive(false);
     }
 

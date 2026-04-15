@@ -51,9 +51,9 @@ public class GameController {
     }
 
     public void update(float delta) {
-        if (!player.isAlive() || player.getState() == PlayerShip.State.CAPTURED) {
+        if (!player.isAlive() || player.isInState("CAPTURED")) {
             respawnTimer += delta;
-            if (respawnTimer >= 2.0f && lives > 0) {
+            if (respawnTimer >= 6.0f && lives > 0) {
                 lives--;
                 this.player = new PlayerShip(300, 50, Faction.PLAYER);
                 this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager);

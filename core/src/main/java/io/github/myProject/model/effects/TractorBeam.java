@@ -2,6 +2,7 @@ package io.github.myProject.model.effects;
 
 import io.github.myProject.model.entities.GameEntity;
 import io.github.myProject.model.entities.PlayerShip;
+import io.github.myProject.model.entities.state.BeingCapturedState;
 
 public class TractorBeam extends AreaEffect {
     public TractorBeam(float x, float y) {
@@ -12,8 +13,8 @@ public class TractorBeam extends AreaEffect {
     public void applyEffect(GameEntity target) {
         if (target instanceof PlayerShip) {
             PlayerShip player = (PlayerShip) target;
-            if (player.getState() == PlayerShip.State.NORMAL) {
-                player.setState(PlayerShip.State.BEING_CAPTURED);
+            if (player.isInState("NORMAL")) {
+                player.changeState(new BeingCapturedState());
             }
         }
     }

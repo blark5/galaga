@@ -61,12 +61,47 @@ public class EnemyAIController {
         }
     }
 
+    private boolean isPathClearToDive(EnemyShip ship) {
+        if (ship.getAssignedTile() == null) return false;
+        
+        io.github.myProject.model.level.FormationTile[] tiles = formationManager.getTiles();
+        
+        // Derive col and row mathematically from the tile's relative anchors
+        int col = (int) (ship.getAssignedTile().relX / GameConfig.TILE_SIZE);
+        int row = 3 - (int) (ship.getAssignedTile().relY / GameConfig.TILE_SIZE);
+        
+        for (int r = row + 1; r < 4; r++) {
+            int checkIndex = r * 10 + col;
+            EnemyShip occupant = tiles[checkIndex].occupant;
+            // If the tile below has a living occupant resting in formation, path is blocked
+            if (occupant != null && occupant.isAlive() && occupant.getCurrentState() == EnemyShip.ActionState.IN_FORMATION) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void triggerRandomDive(DelayedRemovalArray<GameEntity> entities) {
         eligibleDivers.clear();
+        
+        boolean isAnyBossDiving = false;
+        for (GameEntity entity : entities) {
+            if (entity instanceof io.github.myProject.model.entities.Boss && entity.isAlive()) {
+                if (((io.github.myProject.model.entities.Boss) entity).getCurrentState() != EnemyShip.ActionState.IN_FORMATION) {
+                    isAnyBossDiving = true;
+                    break;
+                }
+            }
+        }
+
         for (GameEntity entity : entities) {
             if (entity instanceof EnemyShip && entity.isAlive()) {
                 EnemyShip ship = (EnemyShip) entity;
-                if (ship.getCurrentState() == EnemyShip.ActionState.IN_FORMATION) {
+                if (ship.getCurrentState() == EnemyShip.ActionState.IN_FORMATION && isPathClearToDive(ship)) {
+                    if (ship instanceof io.github.myProject.model.entities.Boss) {
+                        if (((io.github.myProject.model.entities.Boss) ship).getCapturedPrize() != null) continue;
+                        if (isAnyBossDiving) continue; // Max one Boss allowed out of formation at a time
+                    }
                     eligibleDivers.add(ship);
                 }
             }
