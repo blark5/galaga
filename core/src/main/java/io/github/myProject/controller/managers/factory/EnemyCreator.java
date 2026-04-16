@@ -3,7 +3,7 @@ package io.github.myProject.controller.managers.factory;
 import io.github.myProject.model.entities.GameEntity;
 import java.lang.reflect.Constructor;
 
-public class EnemyCreator extends EntityCreator {
+public class EnemyCreator extends EntityCreator<GameEntity> {
     private static final String PACKAGE = "io.github.myProject.model.entities.";
 
     @Override
