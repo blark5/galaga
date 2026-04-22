@@ -43,7 +43,7 @@ public class WelcomeScreen extends BaseScreen {
         startBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new GameScreen(game));
+                game.getOrchestrator().startGame();
             }
         });
 

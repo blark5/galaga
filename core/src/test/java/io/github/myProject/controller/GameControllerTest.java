@@ -56,4 +56,17 @@ class GameControllerTest {
     
         assertEquals(0, gameController.getLives());
     }
+
+    /**
+     * Verifies that all core managers are accessible via getters.
+     */
+    @Test
+    void testGetters() {
+        assertNotNull(gameController.getScoreManager());
+        assertNotNull(gameController.getHighscoreDataHolder());
+        assertNotNull(gameController.getEntityManager());
+        assertNotNull(gameController.getCollisionManager());
+        assertNotNull(gameController.getLevelManager());
+         assertNotNull(gameController.getPlayer());
+    }
 }

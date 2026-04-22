@@ -49,4 +49,22 @@ class ApplicationOrchestratorTest {
         orchestrator.update(mockController, "VICTORY");
         verify(Gdx.app).postRunnable(any(Runnable.class));
     }
+
+    /**
+     * Verifies that startGame() initializes a controller and queues a screen switch.
+     */
+    @Test
+    void testStartGame() {
+        com.badlogic.gdx.Files mockFiles = mock(com.badlogic.gdx.Files.class);
+        com.badlogic.gdx.files.FileHandle mockHandle = mock(com.badlogic.gdx.files.FileHandle.class);
+        Gdx.files = mockFiles;
+        when(mockFiles.internal(anyString())).thenReturn(mockHandle);
+        when(mockHandle.exists()).thenReturn(true);
+        when(mockHandle.readString()).thenReturn("LEVEL:\nWave1:Bee,1\n");
+
+        orchestrator.startGame();
+        
+        // Verify that the task was successfully sent to the Rendering Thread
+        verify(Gdx.app).postRunnable(any(Runnable.class));
+    }
 }

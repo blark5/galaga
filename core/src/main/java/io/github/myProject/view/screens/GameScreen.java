@@ -27,13 +27,10 @@ public class GameScreen extends BaseScreen implements GameObserver {
     private final SoundRenderer soundRenderer;
     private final LevelTransitionRenderer levelTransitionRenderer;
 
-    public GameScreen(Main game) {
+    public GameScreen(Main game, GameController gameController) {
         super(game, new FitViewport(GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT));
         
-        this.gameController = new GameController("levels.txt", game.getHighscoreDataHolder());
-        
-        // Pass control of full application level routing to the external Orchestrator
-        game.getOrchestrator().setGameController(this.gameController);
+        this.gameController = gameController;
 
         this.worldRenderer = new WorldRenderer(gameController, viewport);
         

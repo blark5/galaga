@@ -5,6 +5,7 @@ import io.github.myProject.Main;
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.util.events.GamePublisher;
 import io.github.myProject.view.screens.GameOverScreen;
+import io.github.myProject.view.screens.GameScreen;
 import io.github.myProject.view.screens.VictoryScreen;
 import io.github.myProject.view.screens.WelcomeScreen;
 
@@ -33,6 +34,15 @@ public class ApplicationOrchestrator implements GameObserver {
     public void setGameController(GameController gameController) {
         this.gameController = gameController;
         this.gameController.addObserver(this);
+    }
+
+    /**
+     * Initializes a new game session and transitions to the game screen.
+     */
+    public void startGame() {
+        GameController controller = new GameController("levels.txt", game.getHighscoreDataHolder());
+        setGameController(controller);
+        Gdx.app.postRunnable(() -> game.setScreen(new GameScreen(game, controller)));
     }
 
     /**
