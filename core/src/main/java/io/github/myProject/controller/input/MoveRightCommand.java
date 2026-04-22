@@ -2,6 +2,9 @@ package io.github.myProject.controller.input;
 
 import io.github.myProject.model.entities.PlayerShip;
 
+/**
+ * Command to translate the player ship to the right.
+ */
 public class MoveRightCommand implements Command {
     private final PlayerShip receiver;
 

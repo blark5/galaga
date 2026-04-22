@@ -1,25 +1,53 @@
 package io.github.myProject.model.movement;
 
-import io.github.myProject.controller.managers.EntityManager;
-import io.github.myProject.controller.managers.factory.EffectCreator;
+import io.github.myProject.model.managers.EntityManager;
+import io.github.myProject.model.factory.EffectCreator;
 import io.github.myProject.model.effects.GameEffect;
 import io.github.myProject.model.entities.Boss;
 import io.github.myProject.model.entities.EnemyShip;
 import io.github.myProject.model.entities.PlayerShip;
 import io.github.myProject.util.GameConfig;
 
+/**
+ * Specialized behavior for Boss enemies to execute a tractor beam abduction.
+ * The boss descends to a mid-screen position, deploys a beam, and waits 
+ * for a capture event before returning to formation or carrying off the player.
+ */
 public class BossAttackStrategy implements MoveStrategy {
+    /** Timer used to track the duration of the beam deployment and capture phase. */
     private float stateTime = 0f;
+    
+    /** Flag to ensure the tractor beam is only fired once per attack run. */
     private boolean beamFired = false;
+    
+    /** Reference to the spawned beam for cleanup after capture or timeout. */
     private GameEffect activeBeam = null;
+    
+    /** Factory for generating projectile and area effects. */
     private final EffectCreator effectCreator;
+    
+    /** Manager for adding/removing effects from the game world. */
     private final EntityManager entityManager;
 
+    /**
+     * Initializes the attack strategy with required dependency managers.
+     * @param creator The EffectCreator factory.
+     * @param entityManager The EntityManager.
+     */
     public BossAttackStrategy(EffectCreator creator, EntityManager entityManager) {
         this.effectCreator = creator;
         this.entityManager = entityManager;
     }
 
+    /**
+     * Executes the boss attack sequence:
+     * 1. Descends to a specific height.
+     * 2. Fires the tractor beam.
+     * 3. Drags a captured player off-screen or returns to formation if capture fails.
+     * 
+     * @param enemy The EnemyShip instance.
+     * @param delta Seconds elapsed.
+     */
     @Override
     public void update(EnemyShip enemy, float delta) {
         if (!(enemy instanceof Boss)) {

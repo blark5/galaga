@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.myProject.util.GameConfig;
 import io.github.myProject.util.events.GameObserver;
-import io.github.myProject.controller.managers.GameController;
+import io.github.myProject.controller.GameController;
 import io.github.myProject.util.events.GamePublisher;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;

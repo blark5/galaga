@@ -1,4 +1,4 @@
-package io.github.myProject.controller.managers;
+package io.github.myProject.model.managers;
 
 import com.badlogic.gdx.utils.Array;
 import io.github.myProject.model.effects.GameEffect;
@@ -15,15 +15,17 @@ import io.github.myProject.util.GameConfig;
 import io.github.myProject.util.events.GamePublisher;
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.util.events.SubscriptionHandler;
+import io.github.myProject.model.managers.ScoreManager;
+import io.github.myProject.model.level.FormationManager;
 
 public class EntityManager implements GamePublisher {
     private final Registry<GameEntity> entityRegistry;
     private final Registry<GameEffect> effectRegistry;
     private final FormationManager formationManager;
-    private final io.github.myProject.model.ScoreManager scoreManager;
-    private final io.github.myProject.controller.managers.factory.EffectCreator effectCreator;
+    private final ScoreManager scoreManager;
+    private final io.github.myProject.model.factory.EffectCreator effectCreator;
 
-    public EntityManager(FormationManager formationManager, io.github.myProject.model.ScoreManager scoreManager, io.github.myProject.controller.managers.factory.EffectCreator effectCreator) {
+    public EntityManager(FormationManager formationManager, ScoreManager scoreManager, io.github.myProject.model.factory.EffectCreator effectCreator) {
         this.entityRegistry = new Registry<>();
         this.effectRegistry = new Registry<>();
         this.formationManager = formationManager;

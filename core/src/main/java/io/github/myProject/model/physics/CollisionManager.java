@@ -1,4 +1,4 @@
-package io.github.myProject.controller.managers;
+package io.github.myProject.model.physics;
 
 import io.github.myProject.model.physics.Collidable;
 import io.github.myProject.model.entities.GameEntity;
@@ -8,14 +8,22 @@ import io.github.myProject.util.Registry;
 import io.github.myProject.util.events.GamePublisher;
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.util.events.SubscriptionHandler;
+import io.github.myProject.model.entities.SpaceShip;
+import io.github.myProject.model.entities.PlayerShip;
+import io.github.myProject.model.entities.state.BeingCapturedState;
+import io.github.myProject.model.entities.Boss;
+import io.github.myProject.model.entities.state.CapturedState;
+import io.github.myProject.model.effects.AreaEffect;
 
 /**
- * Controller: Manages spatial interactions between Entities and Effects.
- * Uses Factions to prevent friendly fire and safe array iteration to prevent crashes.
+ * Orchestrates spatial interactions between entities and effects in the game world.
+ * Avoids concurrent modification while processing complex collisions (e.g., projectiles destroying entities).
+ * 
+ * Functions as a {@link CollisionMediator} to decouple physical detection from 
+ * logical impact (damage, capture, etc.).
  */
 public class CollisionManager implements GamePublisher, CollisionMediator {
     
-    // Core functional Observer subscription pipeline via composition 
     private final SubscriptionHandler subscriptions = new SubscriptionHandler(this);
     
     @Override
@@ -25,6 +33,12 @@ public class CollisionManager implements GamePublisher, CollisionMediator {
     @Override
     public void notifyObservers(String event) { subscriptions.notifyObservers(event); }
 
+    /**
+     * Responds to logical collision events triggered by entities or effects.
+     * @param sender The object that triggered the event.
+     * @param event The type of interaction (e.g., "DEAL_DAMAGE", "TRACTOR_BEAM_HIT").
+     * @param context Additional payload (usually the target of the collision).
+     */
     @Override
     public void notify(Object sender, String event, Object... context) {
         if ("DEAL_DAMAGE".equals(event)) {
@@ -34,40 +48,50 @@ public class CollisionManager implements GamePublisher, CollisionMediator {
                  crit = ((Projectile) sender).isCritical();
              }
              GameEntity target = (GameEntity) context[0];
-             if (target instanceof io.github.myProject.model.entities.SpaceShip) {
-                  ((io.github.myProject.model.entities.SpaceShip) target).takeDamage((int) damage, crit);
+             if (target instanceof SpaceShip) {
+                  ((SpaceShip) target).takeDamage((int) damage, crit);
              }
         } else if ("PHYSICAL_IMPACT".equals(event)) {
              GameEntity e1 = (GameEntity) sender;
              GameEntity e2 = (GameEntity) context[0];
              // In Galaga, physical collisions deal flat 50 damage
-             if (e1 instanceof io.github.myProject.model.entities.SpaceShip) {
-                 if (e1 instanceof io.github.myProject.model.entities.PlayerShip) {
-                     ((io.github.myProject.model.entities.PlayerShip) e1).takeDamage(50);
+             if (e1 instanceof SpaceShip) {
+                 if (e1 instanceof PlayerShip) {
+                     ((PlayerShip) e1).takeDamage(50);
                  }
              }
         } else if ("TRACTOR_BEAM_HIT".equals(event)) {
              GameEntity target = (GameEntity) context[0];
-             if (target instanceof io.github.myProject.model.entities.PlayerShip) {
-                 io.github.myProject.model.entities.PlayerShip player = (io.github.myProject.model.entities.PlayerShip) target;
+             if (target instanceof PlayerShip) {
+                 PlayerShip player = (PlayerShip) target;
                  if (player.isInState("NORMAL")) {
-                     player.changeState(new io.github.myProject.model.entities.state.BeingCapturedState());
+                     player.changeState(new BeingCapturedState());
                      
                      // Securely trace the firing effect back to its parent Boss and assign the generic prize
                      GameEffect beam = (GameEffect) sender;
-                     if (beam.getOwnerEntity() instanceof io.github.myProject.model.entities.Boss) {
-                         ((io.github.myProject.model.entities.Boss) beam.getOwnerEntity()).setCapturedPrize(target);
+                     if (beam.getOwnerEntity() instanceof Boss) {
+                         ((Boss) beam.getOwnerEntity()).setCapturedPrize(target);
                      }
                  }
              }
         } else if ("CAPTURE_DRAG_COMPLETE".equals(event)) {
              GameEntity payload = (GameEntity) context[0];
-             if (payload instanceof io.github.myProject.model.entities.PlayerShip) {
-                 ((io.github.myProject.model.entities.PlayerShip) payload).changeState(new io.github.myProject.model.entities.state.CapturedState());
+             if (payload instanceof PlayerShip) {
+                 ((PlayerShip) payload).changeState(new CapturedState());
              }
         }
     }
 
+    /**
+     * Executes a full spatial sweep of all active entities and effects.
+     * Perfroms three specialized passes:
+     * 1. Projectiles vs Entities (including piercing logic)
+     * 2. Area Effects vs Entities
+     * 3. Physical Entity-to-Entity impacts (suppressed for captured players)
+     * 
+     * @param entityRegistry Registry containing all physical game objects.
+     * @param effectRegistry Registry containing all active projectiles and area effects.
+     */
     public void resolve(Registry<GameEntity> entityRegistry, Registry<GameEffect> effectRegistry) {
         // ---PROJECTILE VS ENTITY COLLISIONS---
         var effects = effectRegistry.getItems();
@@ -91,8 +115,8 @@ public class CollisionManager implements GamePublisher, CollisionMediator {
                         }
                     }
                 }
-            } else if (effect instanceof io.github.myProject.model.effects.AreaEffect) {
-                io.github.myProject.model.effects.AreaEffect ae = (io.github.myProject.model.effects.AreaEffect) effect;
+            } else if (effect instanceof AreaEffect) {
+                AreaEffect ae = (AreaEffect) effect;
                 for (int j = 0; j < entities.size; j++) {
                     GameEntity e = entities.get(j);
                     if (e.isAlive() && ae.getOwnerFaction() != e.getFaction()) {
@@ -116,10 +140,10 @@ public class CollisionManager implements GamePublisher, CollisionMediator {
                 if (e1 instanceof Collidable && e2 instanceof Collidable && e1.getFaction() != e2.getFaction()) {
                     
                     // Prevent hit spam if player is currently disabled/dragged during tractor beam
-                    boolean e1IsCaptured = (e1 instanceof io.github.myProject.model.entities.PlayerShip) && 
-                            (((io.github.myProject.model.entities.PlayerShip)e1).isInState("BEING_CAPTURED") || ((io.github.myProject.model.entities.PlayerShip)e1).isInState("CAPTURED"));
-                    boolean e2IsCaptured = (e2 instanceof io.github.myProject.model.entities.PlayerShip) && 
-                            (((io.github.myProject.model.entities.PlayerShip)e2).isInState("BEING_CAPTURED") || ((io.github.myProject.model.entities.PlayerShip)e2).isInState("CAPTURED"));
+                    boolean e1IsCaptured = (e1 instanceof PlayerShip) && 
+                            (((PlayerShip)e1).isInState("BEING_CAPTURED") || ((PlayerShip)e1).isInState("CAPTURED"));
+                    boolean e2IsCaptured = (e2 instanceof PlayerShip) && 
+                            (((PlayerShip)e2).isInState("BEING_CAPTURED") || ((PlayerShip)e2).isInState("CAPTURED"));
                     
                     if (!e1IsCaptured && !e2IsCaptured) {
                         if (((Collidable) e1).getHitBox().overlaps(((Collidable) e2).getHitBox())) {

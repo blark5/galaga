@@ -2,10 +2,16 @@ package io.github.myProject.model.entities.state;
 
 import io.github.myProject.model.entities.PlayerShip;
 import io.github.myProject.model.entities.GameEntity;
-import io.github.myProject.controller.managers.factory.EffectCreator;
-import io.github.myProject.controller.managers.EntityManager;
+import io.github.myProject.model.factory.EffectCreator;
+import io.github.myProject.model.managers.EntityManager;
 import io.github.myProject.util.GameConfig;
 
+/**
+ * State representing a player ship that has been successfully kidnapped by a Boss.
+ * The ship is held in the enemy formation and becomes an additional target 
+ * for the player unless rescued.
+ * Internal logic disables all user input (movement/firing).
+ */
 public class CapturedState implements PlayerState {
     @Override
     public void update(PlayerShip ctx, float delta) {
@@ -15,7 +21,7 @@ public class CapturedState implements PlayerState {
 
     @Override
     public void takeDamage(PlayerShip ctx, int amount) {
-        // Invulnerable while captured
+        // Invulnerable while captured or handled as an enemy entity
     }
 
     @Override
@@ -25,7 +31,7 @@ public class CapturedState implements PlayerState {
 
     @Override
     public void onCollision(PlayerShip ctx, GameEntity other) {
-        // Ignore collisions
+        // Ignore collisions or handle as part of formation
     }
 
     @Override

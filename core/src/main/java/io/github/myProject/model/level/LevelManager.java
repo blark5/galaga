@@ -1,11 +1,10 @@
-// io/github/myProject/controller/managers/LevelManager.java
-package io.github.myProject.controller.managers;
+package io.github.myProject.model.level;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Queue;
-import io.github.myProject.controller.managers.factory.EnemyCreator;
-import io.github.myProject.controller.managers.factory.EntityCreator;
+import io.github.myProject.model.factory.EnemyCreator;
+import io.github.myProject.model.factory.EntityCreator;
 import io.github.myProject.util.exceptions.LevelLoadException;
 import io.github.myProject.model.level.Wave;
 import io.github.myProject.model.entities.EnemyShip;
@@ -15,8 +14,16 @@ import io.github.myProject.model.movement.FormationStrategy;
 import io.github.myProject.util.events.GamePublisher;
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.util.events.SubscriptionHandler;
+import io.github.myProject.model.managers.EntityManager;
+import io.github.myProject.model.physics.CollisionMediator;
 import java.util.*;
 
+/**
+ * Manages the high-level progression of the game, including loading levels from 
+ * external configuration files, spawning waves of enemies, and tracking completion.
+ * Utilizes the Publisher/Observer pattern to notify the game of state changes 
+ * (e.g., WAVE_SPAWNED, LEVEL_COMPLETED, VICTORY).
+ */
 public class LevelManager implements GamePublisher {
     private final List<Queue<Wave>> levels = new ArrayList<>();
     private int currentLevelIndex = 0;
@@ -33,6 +40,13 @@ public class LevelManager implements GamePublisher {
     
     private final SubscriptionHandler subscriptions = new SubscriptionHandler(this);
 
+    /**
+     * Initializes the manager with core dependencies and loads level data.
+     * @param em The EntityManager for entity lifecycle management.
+     * @param fm The FormationManager for coordinate registration.
+     * @param filePath Path to the level configuration asset.
+     * @param mediator The CollisionMediator to inject into spawned enemies.
+     */
     public LevelManager(EntityManager em, FormationManager fm, String filePath, CollisionMediator mediator) {
         this.entityManager = em;
         this.formationManager = fm;
@@ -49,6 +63,15 @@ public class LevelManager implements GamePublisher {
 
     public int getCurrentLevel() { return currentLevelIndex + 1; }
 
+    /**
+     * Parses the level configuration file.
+     * Expected format:
+     * LEVEL:
+     * EnemyType,Count;EnemyType2,Count2
+     *
+     * @param path Internal path to the levels file.
+     * @throws LevelLoadException if the file is missing or contains syntax errors.
+     */
     private void loadLevels(String path) {
         FileHandle file = Gdx.files.internal(path);
         if (!file.exists()) throw new LevelLoadException("Level file missing: " + path);
@@ -80,6 +103,11 @@ public class LevelManager implements GamePublisher {
         }
     }
 
+    /**
+     * Executes the logic loop for level progression.
+     * Monitors active enemy counts to trigger wave transitions or victory scenarios.
+     * @param delta Seconds elapsed.
+     */
     public void update(float delta) {
         if (currentLevelIndex >= levels.size()) return;
 
@@ -113,6 +141,11 @@ public class LevelManager implements GamePublisher {
         }
     }
 
+    /**
+     * Spawns a configured wave by requesting appropriate tiles and 
+     * instantiating enemy vessels via the enemy factory.
+     * @param wave The Wave data object containing enemy types and counts.
+     */
     private void spawnWave(Wave wave) {
         formationManager.resetCascade();
         for (Map.Entry<String, Integer> entry : wave.enemyCounts().entrySet()) {

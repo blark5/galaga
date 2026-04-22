@@ -6,17 +6,34 @@ import io.github.myProject.model.entities.GameEntity;
 import io.github.myProject.model.entities.EnemyShip;
 import io.github.myProject.model.effects.GameEffect;
 import io.github.myProject.model.effects.Projectile;
-import io.github.myProject.controller.managers.factory.EffectCreator;
-import io.github.myProject.controller.managers.EntityManager;
+import io.github.myProject.model.factory.EffectCreator;
+import io.github.myProject.model.managers.EntityManager;
 import io.github.myProject.util.GameConfig;
 
+/**
+ * Power-up state representing two fighters linked together.
+ * Doubles the player's firing capability and spatial hitbox size.
+ * If fatal damage is taken in this state, the ship reverts to NormalState
+ * instead of being destroyed (functioning as an extra life).
+ */
 public class DualState implements PlayerState {
+    /**
+     * Synchronizes the ship's dual hitbox and position.
+     * @param ctx The PlayerShip instance.
+     * @param delta Seconds elapsed.
+     */
     @Override
     public void update(PlayerShip ctx, float delta) {
         ctx.getHitBox().setSize(GameConfig.PLAYER_WIDTH * 2, GameConfig.PLAYER_HEIGHT);
         ctx.getHitBox().setPosition(ctx.getPosition().x, ctx.getPosition().y);
     }
 
+    /**
+     * Processes damage normally by reducing the ship's health.
+     * If health reaches zero, the ship is marked as dead.
+     * @param ctx The PlayerShip instance.
+     * @param amount Damage amount to apply.
+     */
     @Override
     public void takeDamage(PlayerShip ctx, int amount) {
         if (amount < 0) return;
@@ -29,6 +46,11 @@ public class DualState implements PlayerState {
         }
     }
 
+    /**
+     * Responds to collisions by notifying the mediator of a physical impact.
+     * @param ctx The PlayerShip instance.
+     * @param other The entity involved in the collision.
+     */
     @Override
     public void onCollision(PlayerShip ctx, GameEntity other) {
         if (other instanceof EnemyShip) {
@@ -38,12 +60,27 @@ public class DualState implements PlayerState {
         }
     }
 
+    /**
+     * Executes horizontal movement adjusted for the larger dual footprint.
+     * @param ctx The PlayerShip instance.
+     * @param direction Input magnitude.
+     * @param delta Seconds elapsed.
+     */
     @Override
     public void move(PlayerShip ctx, float direction, float delta) {
         float nextX = ctx.getPosition().x + (direction * GameConfig.PLAYER_SPEED * delta);
         ctx.getPosition().x = MathUtils.clamp(nextX, 0, GameConfig.WORLD_WIDTH - (GameConfig.PLAYER_WIDTH * 2));
     }
 
+    /**
+     * Fires two projectiles simultaneously from either side of the dual ship.
+     * @param ctx The PlayerShip instance.
+     * @param effectCreator Factory for projectiles.
+     * @param entityManager World manager.
+     * @param effectType Projectile ID.
+     * @param spawnX Horizontal center.
+     * @param spawnY Vertical center.
+     */
     @Override
     public void fire(PlayerShip ctx, EffectCreator effectCreator, EntityManager entityManager, String effectType, float spawnX, float spawnY) {
         GameEffect laser1 = (GameEffect) effectCreator.create(effectType, spawnX - 8f, spawnY);

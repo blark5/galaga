@@ -1,7 +1,10 @@
 package io.github.myProject.controller.input;
 
-import io.github.myProject.controller.managers.GameController;
+import io.github.myProject.controller.GameController;
 
+/**
+ * Command to request a terminal exit from the game session.
+ */
 public class ExitCommand implements Command {
     private final GameController receiver;
 

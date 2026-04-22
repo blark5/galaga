@@ -2,10 +2,15 @@ package io.github.myProject.model.entities.state;
 
 import io.github.myProject.model.entities.PlayerShip;
 import io.github.myProject.model.entities.GameEntity;
-import io.github.myProject.controller.managers.factory.EffectCreator;
-import io.github.myProject.controller.managers.EntityManager;
+import io.github.myProject.model.factory.EffectCreator;
+import io.github.myProject.model.managers.EntityManager;
 import io.github.myProject.util.GameConfig;
 
+/**
+ * Transitional state where the player is being actively pulled by a Boss's tractor beam.
+ * Prevents user-controlled movement and firing while the 'abduction' is in progress.
+ * The ship is rendered invulnerable during this sequence.
+ */
 public class BeingCapturedState implements PlayerState {
     @Override
     public void update(PlayerShip ctx, float delta) {

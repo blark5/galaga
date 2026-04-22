@@ -2,18 +2,33 @@ package io.github.myProject.model;
 
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.util.events.GamePublisher;
+import io.github.myProject.model.managers.ScoreManager;
 
 import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Data structure for tracking player achievements and session statistics.
+ * Acts as an Observer to the ScoreManager to automate highscore updates 
+ * and kill tracking without manual intervention in the controller.
+ */
 public class HighscoreDataHolder implements GameObserver, Serializable {
+    /** Version ID for serialization compatibility */
     private static final long serialVersionUID = 1L;
     
+    /** The all-time highest score achieved on this machine */
     private int highestScore;
+    
+    /** Lifetime kill counts for every enemy type encountered */
     private final Map<String, Integer> totalKills;
+    
+    /** The maximum kills achieved in any single session for each enemy type */
     private final Map<String, Integer> recordSessionKills;
 
+    /**
+     * Initializes a fresh stats container with zeroed values.
+     */
     public HighscoreDataHolder() {
         this.highestScore = 0;
         this.totalKills = new HashMap<>();
@@ -27,6 +42,11 @@ public class HighscoreDataHolder implements GameObserver, Serializable {
     public Map<String, Integer> getTotalKills() { return totalKills; }
     public Map<String, Integer> getRecordSessionKills() { return recordSessionKills; }
 
+    /**
+     * Responds to score and kill events to update internal record tracking.
+     * @param publisher The object that sent the event (usually ScoreManager).
+     * @param event The event string (e.g., "SCORE_CHANGED", "ENEMY_KILLED:Bee").
+     */
     @Override
     public void update(GamePublisher publisher, String event) {
         if (publisher instanceof ScoreManager) {
@@ -53,6 +73,9 @@ public class HighscoreDataHolder implements GameObserver, Serializable {
     }
 
     // --- SERIALIZATION HELPERS ---
+    /**
+     * Serializes the current statistics to 'stats.dat'.
+     */
     public void save() {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("stats.dat"))) {
             oos.writeObject(this);
@@ -61,6 +84,10 @@ public class HighscoreDataHolder implements GameObserver, Serializable {
         }
     }
 
+    /**
+     * Deserializes record data from disk or returns a new instance if no file exists.
+     * @return A HighscoreDataHolder containing the loaded or default statistics.
+     */
     public static HighscoreDataHolder load() {
         File file = new File("stats.dat");
         if (file.exists()) {

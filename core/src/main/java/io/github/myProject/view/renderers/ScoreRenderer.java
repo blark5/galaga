@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.myProject.util.GameConfig;
 import io.github.myProject.util.events.GameObserver;
-import io.github.myProject.model.ScoreManager;
+import io.github.myProject.model.managers.ScoreManager;
 
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 

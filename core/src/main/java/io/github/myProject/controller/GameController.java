@@ -1,19 +1,27 @@
-// io/github/myProject/controller/managers/GameController.java
-package io.github.myProject.controller.managers;
+package io.github.myProject.controller;
 
 import io.github.myProject.controller.input.InputInvoker;
-import io.github.myProject.controller.managers.factory.EffectCreator;
+import io.github.myProject.model.factory.EffectCreator;
 import io.github.myProject.model.entities.PlayerShip;
-import io.github.myProject.model.ScoreManager;
+import io.github.myProject.model.managers.ScoreManager;
 import io.github.myProject.model.HighscoreDataHolder;
 import io.github.myProject.util.Faction;
 import io.github.myProject.util.events.GamePublisher;
 import io.github.myProject.util.events.GameObserver;
 import java.util.List;
 import java.util.ArrayList;
-
+import io.github.myProject.model.managers.EntityManager;
+import io.github.myProject.model.level.FormationManager;
+import io.github.myProject.model.physics.CollisionManager;
+import io.github.myProject.model.level.LevelManager;
+import io.github.myProject.model.ai.EnemyAIController;
+import io.github.myProject.util.events.SubscriptionHandler;
 /**
- * The Master Controller (Facade) that orchestrates all managers.
+ * Master Controller of the application.
+ * Responsibility:
+ * 1. Orchestrates the initialization and update sequence of all sub-managers.
+ * 2. Manages the player's lifecycle (lives, respawn timers).
+ * 3. Bridges communication between game events (Level progression) and UI state.
  */
 public class GameController implements GamePublisher, GameObserver {
     
@@ -22,7 +30,7 @@ public class GameController implements GamePublisher, GameObserver {
     private final CollisionManager collisionManager;
     private final LevelManager levelManager;
     private final EffectCreator effectCreator;
-    private final EnemyAIController enemyAIController; // Governs dynamic swarm tactics
+    private final EnemyAIController enemyAIController;
     
     private final ScoreManager scoreManager;
     private final HighscoreDataHolder highscoreDataHolder;
@@ -34,8 +42,12 @@ public class GameController implements GamePublisher, GameObserver {
     private float respawnTimer = 0f;
     private boolean isGameOver = false;
     private boolean isVictory = false;
-    private boolean isExitRequested = false;
 
+    /**
+     * Bootstraps the entire game world and its governing logic.
+     * @param levelFilePath Path to the txt definition of waves.
+     * @param globalStats Statistics holder for long-term tracking.
+     */
     public GameController(String levelFilePath, HighscoreDataHolder globalStats) {
         this.scoreManager = new ScoreManager();
         this.highscoreDataHolder = globalStats;
@@ -49,12 +61,10 @@ public class GameController implements GamePublisher, GameObserver {
         this.enemyAIController = new EnemyAIController(this.entityManager, this.formationManager, this.effectCreator);
         
         this.levelManager = new LevelManager(this.entityManager, this.formationManager, levelFilePath, this.collisionManager);
-        this.levelManager.addObserver(this.enemyAIController); // Bind AI logic strictly to global wave pulses
-        this.levelManager.addObserver(this); // Intercept victory state natively
+        this.levelManager.addObserver(this.enemyAIController);
+        this.levelManager.addObserver(this);
         
-        this.enemyAIController.setLevelManager(this.levelManager); // Pass manager ref so AI knows current multiplier
-        
-        // collisionManager initialized above
+        this.enemyAIController.setLevelManager(this.levelManager);
         
         this.player = new PlayerShip(300, 50, Faction.PLAYER);
         this.player.setMediator(this.collisionManager);
@@ -64,6 +74,12 @@ public class GameController implements GamePublisher, GameObserver {
         this.entityManager.addEntity(this.player);
     }
 
+    /**
+     * Maintains the game heartbeat.
+     * Executes the manager update chain in a strictly defined order:
+     * Input -> Level -> Formation -> AI -> Entities -> Physics.
+     * @param delta Seconds elapsed since last frame.
+     */
     public void update(float delta) {
         if (!player.isAlive() || player.isInState("CAPTURED")) {
             respawnTimer += delta;
@@ -102,8 +118,7 @@ public class GameController implements GamePublisher, GameObserver {
         collisionManager.resolve(entityManager.getEntityRegistry(), entityManager.getEffectRegistry());
     }
 
-    // GAME PUBLISHER IMPL
-    private final io.github.myProject.util.events.SubscriptionHandler subscriptions = new io.github.myProject.util.events.SubscriptionHandler(this);
+    private final SubscriptionHandler subscriptions = new SubscriptionHandler(this);
     
     @Override
     public void addObserver(GameObserver observer) { subscriptions.addObserver(observer); }
@@ -112,6 +127,10 @@ public class GameController implements GamePublisher, GameObserver {
     @Override
     public void notifyObservers(String event) { subscriptions.notifyObservers(event); }
 
+    /**
+     * Responds to sub-system triggers.
+     * Processes victory conditions and re-publishes level events to UI observers.
+     */
     @Override
     public void update(GamePublisher publisher, String event) {
         if ("VICTORY".equals(event) && !isVictory) {
@@ -130,5 +149,8 @@ public class GameController implements GamePublisher, GameObserver {
     public LevelManager getLevelManager() { return levelManager; }
     public PlayerShip getPlayer() { return player; }
     
+    /**
+     * Signals that the user intends to exit the game session.
+     */
     public void requestExit() { notifyObservers("EXIT_REQUESTED"); }
 }

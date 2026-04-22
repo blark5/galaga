@@ -4,13 +4,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.github.myProject.Main;
-import io.github.myProject.controller.managers.GameController;
+import io.github.myProject.controller.GameController;
 import io.github.myProject.util.GameConfig;
 import io.github.myProject.view.renderers.WorldRenderer;
 import io.github.myProject.view.renderers.ScoreRenderer;
 import io.github.myProject.view.renderers.LivesRenderer;
 import io.github.myProject.view.renderers.SoundRenderer;
 import io.github.myProject.view.renderers.LevelTransitionRenderer;
+import io.github.myProject.model.managers.ScoreManager;
 
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.util.events.GamePublisher;
@@ -31,8 +32,8 @@ public class GameScreen extends BaseScreen implements GameObserver {
         
         this.gameController = new GameController("levels.txt", game.getHighscoreDataHolder());
         
-        // Let the Screen natively listen to the Controller's terminal events
-        this.gameController.addObserver(this);
+        // Pass control of full application level routing to the external Orchestrator
+        game.getOrchestrator().setGameController(this.gameController);
 
         this.worldRenderer = new WorldRenderer(gameController, viewport);
         
@@ -55,23 +56,7 @@ public class GameScreen extends BaseScreen implements GameObserver {
 
     @Override
     public void update(GamePublisher publisher, String event) {
-        // Enqueue screen transitions on the native application thread to ensure 100% thread safety 
-        // decoupled from the physical delta loops!
-        if ("EXIT_REQUESTED".equals(event)) {
-            Gdx.app.postRunnable(() -> game.setScreen(new WelcomeScreen(game)));
-        } else if ("GAME_OVER".equals(event)) {
-            Gdx.app.postRunnable(() -> game.setScreen(new GameOverScreen(
-                game, 
-                gameController.getScoreManager().getCurrentScore(), 
-                gameController.getScoreManager().getCurrentSessionKills()
-            )));
-        } else if ("VICTORY".equals(event)) {
-            Gdx.app.postRunnable(() -> game.setScreen(new VictoryScreen(
-                game,
-                gameController.getScoreManager().getCurrentScore(),
-                gameController.getScoreManager().getCurrentSessionKills()
-            )));
-        }
+    
     }
 
     @Override

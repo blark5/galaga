@@ -1,4 +1,4 @@
-package io.github.myProject.model;
+package io.github.myProject.model.managers;
 
 import io.github.myProject.util.events.GamePublisher;
 import io.github.myProject.util.events.GameObserver;
@@ -8,6 +8,10 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Manager responsible for tracking game score and enemy kill statistics during a session.
+ * Implements GamePublisher to notify observers of score changes and enemy kills.
+ */
 public class ScoreManager implements GamePublisher, Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -36,12 +40,21 @@ public class ScoreManager implements GamePublisher, Serializable {
     @Override
     public void notifyObservers(String event) { getSubscriptions().notifyObservers(event); }
 
+    /**
+     * Increments the current score by the specified amount and notifies observers.
+     * @param points Positive integer amount to add.
+     */
     public void addScore(int points) {
         if (points < 0) return;
         this.currentScore += points;
         notifyObservers("SCORE_CHANGED");
     }
 
+    /**
+     * Tracks an enemy kill by type and increments score.
+     * @param enemyType Simple class name of the enemy.
+     * @param points Point value of the enemy.
+     */
     public void registerKill(String enemyType, int points) {
         currentSessionKills.put(enemyType, currentSessionKills.getOrDefault(enemyType, 0) + 1);
         addScore(points);

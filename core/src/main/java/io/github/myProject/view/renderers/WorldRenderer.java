@@ -3,7 +3,7 @@ package io.github.myProject.view.renderers;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import io.github.myProject.controller.managers.GameController;
+import io.github.myProject.controller.GameController;
 import io.github.myProject.model.entities.GameEntity;
 import io.github.myProject.model.effects.GameEffect;
 import io.github.myProject.model.entities.Bee;

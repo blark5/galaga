@@ -10,13 +10,27 @@ import static io.github.myProject.util.GameConfig.PLAYER_HEIGHT;
 import io.github.myProject.model.entities.state.PlayerState;
 import io.github.myProject.model.entities.state.NormalState;
 
-import io.github.myProject.controller.managers.factory.EffectCreator;
-import io.github.myProject.controller.managers.EntityManager;
+import io.github.myProject.model.factory.EffectCreator;
+import io.github.myProject.model.managers.EntityManager;
+import io.github.myProject.util.exceptions.InvalidEntityStateException;
 
+/**
+ * The primary playable entity in the game world.
+ * Manages player-specific logic such as state transitions (Normal, Dual, Captured),
+ * input-driven movement, and weapon systems.
+ * 
+ * The behavior of the ship adapts dynamically based on its current {@link PlayerState}.
+ */
 public class PlayerShip extends SpaceShip implements Collidable {
     
     private PlayerState currentState = new NormalState();
 
+    /**
+     * Initializes a new player ship with standard starting health and speed.
+     * @param x The starting horizontal position.
+     * @param y The starting vertical position.
+     * @param faction The faction (should always be {@link Faction#PLAYER}).
+     */
     public PlayerShip(float x, float y, Faction faction) {
         super(x, y, faction, GameConfig.PLAYER_HEALTH, GameConfig.PLAYER_SPEED);
         this.hitBox = new Rectangle(x, y, GameConfig.PLAYER_WIDTH, GameConfig.PLAYER_HEIGHT);
@@ -27,9 +41,14 @@ public class PlayerShip extends SpaceShip implements Collidable {
         currentState.update(this, delta);
     }
 
+    /**
+     * Transitions the ship to a new behavioral state.
+     * @param newState The implementation of {@link PlayerState} to switch to.
+     * @throws InvalidEntityStateException if the provided state is null.
+     */
     public void changeState(PlayerState newState) {
         if (newState == null) {
-            throw new io.github.myProject.util.exceptions.InvalidEntityStateException("Cannot change PlayerShip to a null state.");
+            throw new InvalidEntityStateException("Cannot change PlayerShip to a null state.");
         }
         this.currentState = newState;
     }
@@ -62,6 +81,14 @@ public class PlayerShip extends SpaceShip implements Collidable {
         currentState.move(this, direction, delta);
     }
 
+    /**
+     * Executes the firing logic, delegating coordinates and factory logic to the current state.
+     * @param effectCreator Factory for creating projectiles.
+     * @param entityManager Manager for effect registration.
+     * @param effectType The identifier for the projectile type.
+     * @param spawnX Horizontal spawn offset.
+     * @param spawnY Vertical spawn offset.
+     */
     public void fire(EffectCreator effectCreator, EntityManager entityManager, String effectType, float spawnX, float spawnY) {
         currentState.fire(this, effectCreator, entityManager, effectType, spawnX, spawnY);
     }

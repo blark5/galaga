@@ -8,7 +8,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.util.events.GamePublisher;
-import io.github.myProject.controller.managers.LevelManager;
+import io.github.myProject.model.level.LevelManager;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class LevelTransitionRenderer implements GameObserver, Disposable {
