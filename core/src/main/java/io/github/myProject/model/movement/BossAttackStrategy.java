@@ -35,6 +35,8 @@ public class BossAttackStrategy implements MoveStrategy {
                 // Fire Tractor Beam
                 GameEffect beam = (GameEffect) effectCreator.create("TractorBeam", boss.getPosition().x + GameConfig.TILE_SIZE/2f, boss.getPosition().y - 120f);
                 if (beam != null) {
+                    beam.setOwnerEntity(boss);
+                    beam.setOwnerFaction(boss.getFaction());
                     entityManager.addEffect(beam);
                     this.activeBeam = beam;
                 }
@@ -43,20 +45,8 @@ public class BossAttackStrategy implements MoveStrategy {
                 stateTime = 0f;
             } else {
                 stateTime += delta;
-                
-                if (boss.getCapturedPrize() == null) {
-                    com.badlogic.gdx.utils.Array<PlayerShip> players = new com.badlogic.gdx.utils.Array<>();
-                    entityManager.getEntitiesByType(PlayerShip.class, players);
-                    for (PlayerShip p : players) {
-                        if (p.isAlive() && p.isInState("BEING_CAPTURED")) {
-                            boss.setCapturedPrize(p);
-                            break;
-                        }
-                    }
-                }
-                
                 if (boss.getCapturedPrize() != null) {
-                    if (boss.getCapturedPrize().isInState("CAPTURED")) {
+                    if (boss.hasFinishedDragging()) {
                          if (activeBeam != null) {
                              entityManager.getEffectRegistry().unregister(activeBeam);
                              entityManager.notifyObservers("EFFECT_DESTROYED:TractorBeam");

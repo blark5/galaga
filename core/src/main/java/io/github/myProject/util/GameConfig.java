@@ -13,7 +13,7 @@
         public static final float PLAYER_WIDTH = 40f;
         public static final float PLAYER_HEIGHT = 40f;
         public static final float PLAYER_SPEED = 300f;
-        public static final int PLAYER_HEALTH = 10;
+        public static final int PLAYER_HEALTH = 100;
         
         public static boolean SFX_ENABLED = true;
     }

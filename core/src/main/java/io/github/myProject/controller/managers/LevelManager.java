@@ -33,10 +33,10 @@ public class LevelManager implements GamePublisher {
     
     private final SubscriptionHandler subscriptions = new SubscriptionHandler(this);
 
-    public LevelManager(EntityManager em, FormationManager fm, String filePath) {
+    public LevelManager(EntityManager em, FormationManager fm, String filePath, CollisionMediator mediator) {
         this.entityManager = em;
         this.formationManager = fm;
-        this.enemyFactory = new EnemyCreator();
+        this.enemyFactory = new EnemyCreator(mediator);
         loadLevels(filePath);
     }
     

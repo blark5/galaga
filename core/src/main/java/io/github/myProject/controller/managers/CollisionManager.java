@@ -13,7 +13,7 @@ import io.github.myProject.util.events.SubscriptionHandler;
  * Controller: Manages spatial interactions between Entities and Effects.
  * Uses Factions to prevent friendly fire and safe array iteration to prevent crashes.
  */
-public class CollisionManager implements GamePublisher {
+public class CollisionManager implements GamePublisher, CollisionMediator {
     
     // Core functional Observer subscription pipeline via composition 
     private final SubscriptionHandler subscriptions = new SubscriptionHandler(this);
@@ -24,6 +24,49 @@ public class CollisionManager implements GamePublisher {
     public void removeObserver(GameObserver observer) { subscriptions.removeObserver(observer); }
     @Override
     public void notifyObservers(String event) { subscriptions.notifyObservers(event); }
+
+    @Override
+    public void notify(Object sender, String event, Object... context) {
+        if ("DEAL_DAMAGE".equals(event)) {
+             float damage = ((GameEffect) sender).getDamage();
+             boolean crit = false;
+             if (sender instanceof Projectile) {
+                 crit = ((Projectile) sender).isCritical();
+             }
+             GameEntity target = (GameEntity) context[0];
+             if (target instanceof io.github.myProject.model.entities.SpaceShip) {
+                  ((io.github.myProject.model.entities.SpaceShip) target).takeDamage((int) damage, crit);
+             }
+        } else if ("PHYSICAL_IMPACT".equals(event)) {
+             GameEntity e1 = (GameEntity) sender;
+             GameEntity e2 = (GameEntity) context[0];
+             // In Galaga, physical collisions deal flat 50 damage
+             if (e1 instanceof io.github.myProject.model.entities.SpaceShip) {
+                 if (e1 instanceof io.github.myProject.model.entities.PlayerShip) {
+                     ((io.github.myProject.model.entities.PlayerShip) e1).takeDamage(50);
+                 }
+             }
+        } else if ("TRACTOR_BEAM_HIT".equals(event)) {
+             GameEntity target = (GameEntity) context[0];
+             if (target instanceof io.github.myProject.model.entities.PlayerShip) {
+                 io.github.myProject.model.entities.PlayerShip player = (io.github.myProject.model.entities.PlayerShip) target;
+                 if (player.isInState("NORMAL")) {
+                     player.changeState(new io.github.myProject.model.entities.state.BeingCapturedState());
+                     
+                     // Securely trace the firing effect back to its parent Boss and assign the generic prize
+                     GameEffect beam = (GameEffect) sender;
+                     if (beam.getOwnerEntity() instanceof io.github.myProject.model.entities.Boss) {
+                         ((io.github.myProject.model.entities.Boss) beam.getOwnerEntity()).setCapturedPrize(target);
+                     }
+                 }
+             }
+        } else if ("CAPTURE_DRAG_COMPLETE".equals(event)) {
+             GameEntity payload = (GameEntity) context[0];
+             if (payload instanceof io.github.myProject.model.entities.PlayerShip) {
+                 ((io.github.myProject.model.entities.PlayerShip) payload).changeState(new io.github.myProject.model.entities.state.CapturedState());
+             }
+        }
+    }
 
     public void resolve(Registry<GameEntity> entityRegistry, Registry<GameEffect> effectRegistry) {
         // ---PROJECTILE VS ENTITY COLLISIONS---
@@ -82,6 +125,7 @@ public class CollisionManager implements GamePublisher {
                         if (((Collidable) e1).getHitBox().overlaps(((Collidable) e2).getHitBox())) {
                             ((Collidable) e1).onCollision(e2);
                             ((Collidable) e2).onCollision(e1);
+                            
                             notifyObservers("ENTITY_HIT:" + e1.getClass().getSimpleName());
                             notifyObservers("ENTITY_HIT:" + e2.getClass().getSimpleName());
                         }
@@ -93,7 +137,7 @@ public class CollisionManager implements GamePublisher {
     }
 
     private void resolveProjectileHit(Projectile p, Collidable target, Registry<GameEffect> registry) {
-        // Apply effect logic
+        // Apply effect logic natively, let the bullet notify the mediator internally
         p.applyEffect((GameEntity) target);
 
         notifyObservers("ENTITY_HIT:" + target.getClass().getSimpleName());

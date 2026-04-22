@@ -32,7 +32,9 @@ public class NormalState implements PlayerState {
     @Override
     public void onCollision(PlayerShip ctx, GameEntity other) {
         if (other instanceof EnemyShip) {
-            this.takeDamage(ctx, 50);
+            if (ctx.getMediator() != null) {
+                ctx.getMediator().notify(ctx, "PHYSICAL_IMPACT", other);
+            }
         }
     }
 

@@ -86,12 +86,14 @@ public class WorldRenderer {
             // Draw Captured ship on boss if it exists
             if (entity instanceof Boss) {
                 Boss b = (Boss) entity;
-                if (b.getCapturedPrize() != null && b.getCapturedPrize().isInState("CAPTURED")) {
-                    TextureRegion pFrame = textures.playerIdle.getKeyFrame(stateTime);
-                    PlayerShip cp = b.getCapturedPrize();
-                    batch.setColor(1f, 0.3f, 0.3f, 1f); // Red tint for captured
-                    batch.draw(pFrame, cp.getPosition().x, cp.getPosition().y, GameConfig.PLAYER_WIDTH, GameConfig.PLAYER_HEIGHT);
-                    batch.setColor(Color.WHITE);
+                if (b.getCapturedPrize() != null && b.getCapturedPrize() instanceof PlayerShip) {
+                    PlayerShip cp = (PlayerShip) b.getCapturedPrize();
+                    if (cp.isInState("CAPTURED")) {
+                        TextureRegion pFrame = textures.playerIdle.getKeyFrame(stateTime);
+                        batch.setColor(1f, 0.3f, 0.3f, 1f); // Red tint for captured
+                        batch.draw(pFrame, cp.getPosition().x, cp.getPosition().y, GameConfig.PLAYER_WIDTH, GameConfig.PLAYER_HEIGHT);
+                        batch.setColor(Color.WHITE);
+                    }
                 }
             }
         }

@@ -54,20 +54,23 @@ public class EntityManager implements GamePublisher {
                         });
                         
                         if (boss.getCapturedPrize() != null) {
-                            PlayerShip captured = boss.getCapturedPrize();
-                            if (captured.isInState("BEING_CAPTURED")) {
-                                captured.changeState(new NormalState()); // Free them immediately!
-                                boss.setCapturedPrize(null);
-                            } else {
-                                Array<PlayerShip> players = new Array<>();
-                                getEntitiesByType(PlayerShip.class, players);
-                                for (PlayerShip p : players) {
-                                    if (p.isAlive() && p.isInState("NORMAL")) {
-                                        p.changeState(new DualState());
-                                        p.setHealth(GameConfig.PLAYER_HEALTH);
-                                        // free the captured ship entirely
-                                        entityRegistry.unregister(captured);
-                                        break;
+                            GameEntity prize = boss.getCapturedPrize();
+                            if (prize instanceof PlayerShip) {
+                                PlayerShip captured = (PlayerShip) prize;
+                                if (captured.isInState("BEING_CAPTURED")) {
+                                    captured.changeState(new NormalState()); // Free them immediately!
+                                    boss.setCapturedPrize(null);
+                                } else {
+                                    Array<PlayerShip> players = new Array<>();
+                                    getEntitiesByType(PlayerShip.class, players);
+                                    for (PlayerShip p : players) {
+                                        if (p.isAlive() && p.isInState("NORMAL")) {
+                                            p.changeState(new DualState());
+                                            p.setHealth(GameConfig.PLAYER_HEALTH);
+                                            // free the captured ship entirely
+                                            entityRegistry.unregister(captured);
+                                            break;
+                                        }
                                     }
                                 }
                             }

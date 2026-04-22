@@ -15,8 +15,8 @@ public class Explosion extends AreaEffect {
     @Override
     public void applyEffect(GameEntity target) {
         if (!hitEntities.contains(target)) {
-            if (target instanceof io.github.myProject.model.entities.SpaceShip) {
-                ((io.github.myProject.model.entities.SpaceShip) target).takeDamage((int) this.damage);
+            if (this.mediator != null) {
+                this.mediator.notify(this, "DEAL_DAMAGE", target);
             }
             hitEntities.add(target);
         }

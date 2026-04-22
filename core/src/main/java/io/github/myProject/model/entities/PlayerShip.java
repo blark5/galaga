@@ -28,6 +28,9 @@ public class PlayerShip extends SpaceShip implements Collidable {
     }
 
     public void changeState(PlayerState newState) {
+        if (newState == null) {
+            throw new io.github.myProject.util.exceptions.InvalidEntityStateException("Cannot change PlayerShip to a null state.");
+        }
         this.currentState = newState;
     }
 

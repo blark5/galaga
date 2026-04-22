@@ -9,12 +9,21 @@ public abstract class GameEntity {
     protected Vector2 position;
     protected Rectangle hitBox;
     private boolean isAlive;
+    protected io.github.myProject.controller.managers.CollisionMediator mediator;
 
     public GameEntity(float x, float y, Faction faction) {
         this.position = new Vector2(x, y);
         this.hitBox = new Rectangle(x, y, 0, 0); // Size redefined by concrete subclass
         this.isAlive = true;
         this.faction = faction;
+    }
+
+    public void setMediator(io.github.myProject.controller.managers.CollisionMediator mediator) {
+        this.mediator = mediator;
+    }
+
+    public io.github.myProject.controller.managers.CollisionMediator getMediator() {
+        return this.mediator;
     }
 
     public abstract void update(float delta);

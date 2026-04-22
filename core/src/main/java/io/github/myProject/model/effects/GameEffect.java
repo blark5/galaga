@@ -6,9 +6,23 @@ import io.github.myProject.util.Faction;
 public abstract class GameEffect {
     protected float damage;
     protected Faction ownerFaction;
+    protected GameEntity ownerEntity;
+    protected io.github.myProject.controller.managers.CollisionMediator mediator;
 
     public GameEffect(float damage) {
         this.damage = damage;
+    }
+
+    public void setOwnerEntity(GameEntity entity) {
+        this.ownerEntity = entity;
+    }
+
+    public GameEntity getOwnerEntity() {
+        return ownerEntity;
+    }
+
+    public void setMediator(io.github.myProject.controller.managers.CollisionMediator mediator) {
+        this.mediator = mediator;
     }
 
     public void setOwnerFaction(Faction ownerFaction) {

@@ -41,21 +41,23 @@ public class GameController implements GamePublisher, GameObserver {
         this.highscoreDataHolder = globalStats;
         this.scoreManager.addObserver(this.highscoreDataHolder);
         
+        this.collisionManager = new CollisionManager();
         this.formationManager = new FormationManager();
-        this.effectCreator = new EffectCreator();
+        this.effectCreator = new EffectCreator(this.collisionManager);
         this.entityManager = new EntityManager(this.formationManager, this.scoreManager, this.effectCreator);
         
         this.enemyAIController = new EnemyAIController(this.entityManager, this.formationManager, this.effectCreator);
         
-        this.levelManager = new LevelManager(this.entityManager, this.formationManager, levelFilePath);
+        this.levelManager = new LevelManager(this.entityManager, this.formationManager, levelFilePath, this.collisionManager);
         this.levelManager.addObserver(this.enemyAIController); // Bind AI logic strictly to global wave pulses
         this.levelManager.addObserver(this); // Intercept victory state natively
         
         this.enemyAIController.setLevelManager(this.levelManager); // Pass manager ref so AI knows current multiplier
         
-        this.collisionManager = new CollisionManager();
+        // collisionManager initialized above
         
         this.player = new PlayerShip(300, 50, Faction.PLAYER);
+        this.player.setMediator(this.collisionManager);
         
         this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager, this);
         
@@ -69,6 +71,7 @@ public class GameController implements GamePublisher, GameObserver {
                 if (lives > 0) {
                     lives--;
                     this.player = new PlayerShip(300, 50, Faction.PLAYER);
+                    this.player.setMediator(this.collisionManager);
                     this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager, this);
                     this.entityManager.addEntity(this.player);
                     respawnTimer = 0f;

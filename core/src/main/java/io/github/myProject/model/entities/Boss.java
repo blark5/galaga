@@ -2,29 +2,33 @@ package io.github.myProject.model.entities;
 
 import io.github.myProject.util.Faction;
 import io.github.myProject.util.GameConfig;
-import io.github.myProject.model.entities.state.CapturedState;
-
 public class Boss extends EnemyShip {
-    private PlayerShip capturedPrize = null;
+    private GameEntity capturedPrize = null;
+    private boolean isDraggingTarget = false;
 
     public Boss(float x, float y) {
         super(x, y, Faction.ENEMY, 75, 120f);
         this.hitBox.setSize(GameConfig.TILE_SIZE, GameConfig.TILE_SIZE);
     }
 
-    public void setCapturedPrize(PlayerShip prize) {
+    public void setCapturedPrize(GameEntity prize) {
         this.capturedPrize = prize;
+        this.isDraggingTarget = (prize != null);
     }
     
-    public PlayerShip getCapturedPrize() {
+    public GameEntity getCapturedPrize() {
         return capturedPrize;
+    }
+
+    public boolean hasFinishedDragging() {
+        return capturedPrize != null && !isDraggingTarget;
     }
 
     @Override
     public void update(float delta) {
         super.update(delta);
-        if (capturedPrize != null && (capturedPrize.isInState("BEING_CAPTURED") || capturedPrize.isInState("CAPTURED"))) {
-            if (capturedPrize.isInState("BEING_CAPTURED")) {
+        if (capturedPrize != null) {
+            if (isDraggingTarget) {
                 float targetY = this.position.y - GameConfig.TILE_SIZE;
                 float targetX = this.position.x;
                 float px = capturedPrize.getPosition().x;
@@ -40,7 +44,10 @@ public class Boss extends EnemyShip {
                 if (Math.abs(px - targetX) <= 2f && Math.abs(py - targetY) <= 2f) {
                     px = targetX;
                     py = targetY;
-                    capturedPrize.changeState(new CapturedState());
+                    isDraggingTarget = false;
+                    if (this.mediator != null) {
+                        this.mediator.notify(this, "CAPTURE_DRAG_COMPLETE", capturedPrize);
+                    }
                 }
                 
                 capturedPrize.getPosition().set(px, py);

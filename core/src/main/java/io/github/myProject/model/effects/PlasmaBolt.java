@@ -10,8 +10,8 @@ public class PlasmaBolt extends Projectile {
 
     @Override
     public void applyEffect(GameEntity target) {
-        if (target instanceof io.github.myProject.model.entities.SpaceShip) {
-            ((io.github.myProject.model.entities.SpaceShip) target).takeDamage((int) this.damage, this.isCritical);
+        if (this.mediator != null) {
+            this.mediator.notify(this, "DEAL_DAMAGE", target);
         }
     }
 }
