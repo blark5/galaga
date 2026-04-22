@@ -59,6 +59,7 @@ public class BossAttackStrategy implements MoveStrategy {
                     if (boss.getCapturedPrize().isInState("CAPTURED")) {
                          if (activeBeam != null) {
                              entityManager.getEffectRegistry().unregister(activeBeam);
+                             entityManager.notifyObservers("EFFECT_DESTROYED:TractorBeam");
                              activeBeam = null;
                          }
                          // Drag down together through the bottom of the screen

@@ -19,5 +19,13 @@ public abstract class GameEffect {
         return ownerFaction;
     }
 
+    public float getDamage() {
+        return damage;
+    }
+
+    public void setDamage(float damage) {
+        this.damage = damage;
+    }
+
     public abstract void applyEffect(GameEntity target);
 }

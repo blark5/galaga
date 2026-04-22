@@ -1,4 +1,8 @@
-# Format: WAVE_NUMBER: TYPE,COUNT; TYPE,COUNT
-1: Bee,10; Butterfly,10; Boss,10
-2: Bee,15; Butterfly,10
-3: Bee, 20; Butterfly,10
+LEVEL: 1
+1: Bee,1
+2: Bee,1
+3: Boss,5
+LEVEL: 2
+1: Butterfly,10
+2: Bee,20
+3: Bee,10; Butterfly,5; Boss,5

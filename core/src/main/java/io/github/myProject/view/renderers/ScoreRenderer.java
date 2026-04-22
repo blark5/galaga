@@ -8,28 +8,34 @@ import io.github.myProject.util.GameConfig;
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.model.ScoreManager;
 
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+
 public class ScoreRenderer implements GameObserver, Disposable {
     private final BitmapFont font;
+    private final Skin skin;
     private final SpriteBatch uiBatch;
-    private final ScoreManager scoreManager;
     private String scoreText;
 
-    public ScoreRenderer(ScoreManager scoreManager) {
-        this.scoreManager = scoreManager;
-        this.font = new BitmapFont(); // use libGDX default font
+    public ScoreRenderer() {
+        this.skin = new Skin(com.badlogic.gdx.Gdx.files.internal("ui/uiskin.json"));
+        this.font = this.skin.getFont("default");
+        
+        // Remove anti-aliasing blur to ensure maximum crispness and pixel density
+        this.font.getRegion().getTexture().setFilter(com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest, com.badlogic.gdx.graphics.Texture.TextureFilter.Nearest);
+        this.font.setUseIntegerPositions(true); // Must be true for high-density crisp pixel art
+        
         this.font.setColor(Color.WHITE);
         
-        // Scale the font up slightly so it's readable
-        this.font.getData().setScale(1.5f);
+        // Lock scale to exactly 2.0x (integer bounds) to eliminate subpixel smearing
+        this.font.getData().setScale(2.0f);
         
         this.uiBatch = new SpriteBatch();
         
-        updateScoreText();
-        this.scoreManager.addObserver(this);
+        updateScoreText(0);
     }
 
-    private void updateScoreText() {
-        this.scoreText = "SCORE: " + this.scoreManager.getCurrentScore();
+    private void updateScoreText(int score) {
+        this.scoreText = "SCORE: " + score;
     }
 
     @Override
@@ -38,9 +44,7 @@ public class ScoreRenderer implements GameObserver, Disposable {
             // The subscriber fetches data directly from the publisher (if needed it can cast)
             if (publisher instanceof ScoreManager) {
                 ScoreManager sm = (ScoreManager) publisher;
-                this.scoreText = "SCORE: " + sm.getCurrentScore();
-            } else {
-                updateScoreText(); // Fallback to our existing reference
+                updateScoreText(sm.getCurrentScore());
             }
         }
     }
@@ -59,7 +63,7 @@ public class ScoreRenderer implements GameObserver, Disposable {
 
     @Override
     public void dispose() {
-        font.dispose();
+        skin.dispose();
         uiBatch.dispose();
     }
 }

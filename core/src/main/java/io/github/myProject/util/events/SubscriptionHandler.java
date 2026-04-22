@@ -3,10 +3,18 @@ package io.github.myProject.util.events;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class AbstractGamePublisher implements GamePublisher {
-    protected transient List<GameObserver> observers = new ArrayList<>();
+public class SubscriptionHandler {
+    private final GamePublisher parentPublisher;
+    private transient List<GameObserver> observers;
 
-    @Override
+    /**
+     * @param parentPublisher The concrete publisher object that delegates its subscription mapping logic.
+     */
+    public SubscriptionHandler(GamePublisher parentPublisher) {
+        this.parentPublisher = parentPublisher;
+        this.observers = new ArrayList<>();
+    }
+
     public void addObserver(GameObserver observer) {
         if (observers == null) observers = new ArrayList<>();
         if (!observers.contains(observer)) {
@@ -14,18 +22,16 @@ public abstract class AbstractGamePublisher implements GamePublisher {
         }
     }
 
-    @Override
     public void removeObserver(GameObserver observer) {
         if (observers != null) {
             observers.remove(observer);
         }
     }
 
-    @Override
     public void notifyObservers(String event) {
         if (observers != null) {
             for (GameObserver observer : observers) {
-                observer.update(this, event);
+                observer.update(parentPublisher, event);
             }
         }
     }

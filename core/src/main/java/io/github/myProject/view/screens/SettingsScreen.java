@@ -26,8 +26,20 @@ public class SettingsScreen extends BaseScreen {
         table.setFillParent(true);
         stage.addActor(table);
 
+        String sfxText = io.github.myProject.util.GameConfig.SFX_ENABLED ? "SFX: ON" : "SFX: OFF";
+        TextButton sfxBtn = new TextButton(sfxText, skin);
+        
         TextButton backBtn = new TextButton("Back to Menu", skin);
 
+        sfxBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                io.github.myProject.util.GameConfig.SFX_ENABLED = !io.github.myProject.util.GameConfig.SFX_ENABLED;
+                sfxBtn.setText(io.github.myProject.util.GameConfig.SFX_ENABLED ? "SFX: ON" : "SFX: OFF");
+            }
+        });
+
+        table.add(sfxBtn).fillX().pad(10).row();
         table.add(backBtn).fillX().pad(10);
 
         backBtn.addListener(new ClickListener() {

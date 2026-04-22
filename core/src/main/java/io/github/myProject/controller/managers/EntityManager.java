@@ -12,8 +12,11 @@ import io.github.myProject.model.entities.Boss;
 import io.github.myProject.model.entities.state.NormalState;
 import io.github.myProject.model.entities.state.DualState;
 import io.github.myProject.util.GameConfig;
+import io.github.myProject.util.events.GamePublisher;
+import io.github.myProject.util.events.GameObserver;
+import io.github.myProject.util.events.SubscriptionHandler;
 
-public class EntityManager {
+public class EntityManager implements GamePublisher {
     private final Registry<GameEntity> entityRegistry;
     private final Registry<GameEffect> effectRegistry;
     private final FormationManager formationManager;
@@ -32,6 +35,8 @@ public class EntityManager {
         entityRegistry.updateAll(e -> {
             e.update(delta);
             if (!e.isAlive()) {
+                notifyObservers("ENTITY_DIED:" + e.getClass().getSimpleName());
+                
                 if (e instanceof EnemyShip) {
                     EnemyShip ship = (EnemyShip) e;
                     formationManager.freeSlot(ship.getAssignedTile());
@@ -40,6 +45,14 @@ public class EntityManager {
                     
                     if (e instanceof Boss) {
                         Boss boss = (Boss) e;
+                        // Explicitly wipe orphaned beams immediately!
+                        effectRegistry.updateAll(fx -> {
+                            if (fx.getClass().getSimpleName().equals("TractorBeam")) {
+                                effectRegistry.unregister(fx);
+                                notifyObservers("EFFECT_DESTROYED:TractorBeam");
+                            }
+                        });
+                        
                         if (boss.getCapturedPrize() != null) {
                             PlayerShip captured = boss.getCapturedPrize();
                             if (captured.isInState("BEING_CAPTURED")) {
@@ -76,6 +89,7 @@ public class EntityManager {
                 ae.update(delta);
                 if (ae.isFinished()) {
                     effectRegistry.unregister(ae);
+                    notifyObservers("EFFECT_DESTROYED:" + ae.getClass().getSimpleName());
                 }
             }
         });
@@ -99,8 +113,26 @@ public class EntityManager {
         }
     }
 
+    // GAME PUBLISHER IMPL
+    private transient SubscriptionHandler subscriptions;
+    private SubscriptionHandler getSubscriptions() {
+        if (subscriptions == null) subscriptions = new SubscriptionHandler(this);
+        return subscriptions;
+    }
+    @Override
+    public void addObserver(GameObserver observer) { getSubscriptions().addObserver(observer); }
+    @Override
+    public void removeObserver(GameObserver observer) { getSubscriptions().removeObserver(observer); }
+    @Override
+    public void notifyObservers(String event) { getSubscriptions().notifyObservers(event); }
+
+
     public void addEntity(GameEntity entity) { entityRegistry.register(entity); }
-    public void addEffect(GameEffect effect) { effectRegistry.register(effect); }
+    public void addEffect(GameEffect effect) { 
+        effectRegistry.register(effect); 
+        notifyObservers("EFFECT_CREATED:" + effect.getClass().getSimpleName());
+    }
+    
     public Registry<GameEntity> getEntityRegistry() { return entityRegistry; }
     public Registry<GameEffect> getEffectRegistry() { return effectRegistry; }
 }

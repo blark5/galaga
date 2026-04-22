@@ -12,9 +12,15 @@ import io.github.myProject.model.entities.EnemyShip;
 import io.github.myProject.model.level.FormationTile;
 import io.github.myProject.model.movement.FormationStrategy;
 
+import io.github.myProject.util.events.GamePublisher;
+import io.github.myProject.util.events.GameObserver;
+import io.github.myProject.util.events.SubscriptionHandler;
 import java.util.*;
-public class LevelManager {
-    private final Queue<Wave> waveQueue = new Queue<>();
+
+public class LevelManager implements GamePublisher {
+    private final List<Queue<Wave>> levels = new ArrayList<>();
+    private int currentLevelIndex = 0;
+    
     private final EntityManager entityManager;
     private final FormationManager formationManager;
     private final EntityCreator enemyFactory;
@@ -24,6 +30,8 @@ public class LevelManager {
     private boolean isWaiting = false;
     private float delayTimer = 0;
     private static final float WAVE_DELAY = 2.0f;
+    
+    private final SubscriptionHandler subscriptions = new SubscriptionHandler(this);
 
     public LevelManager(EntityManager em, FormationManager fm, String filePath) {
         this.entityManager = em;
@@ -31,22 +39,41 @@ public class LevelManager {
         this.enemyFactory = new EnemyCreator();
         loadLevels(filePath);
     }
+    
+    @Override
+    public void addObserver(GameObserver observer) { subscriptions.addObserver(observer); }
+    @Override
+    public void removeObserver(GameObserver observer) { subscriptions.removeObserver(observer); }
+    @Override
+    public void notifyObservers(String event) { subscriptions.notifyObservers(event); }
+
+    public int getCurrentLevel() { return currentLevelIndex + 1; }
 
     private void loadLevels(String path) {
         FileHandle file = Gdx.files.internal(path);
         if (!file.exists()) throw new LevelLoadException("Level file missing: " + path);
 
         String[] lines = file.readString().split("\\r?\\n");
+        Queue<Wave> currentQueue = null;
         for (String line : lines) {
             if (line.trim().isEmpty() || line.startsWith("#")) continue;
             try {
+                if (line.startsWith("LEVEL:")) {
+                    currentQueue = new Queue<>();
+                    levels.add(currentQueue);
+                    continue;
+                }
+                if (currentQueue == null) {
+                    currentQueue = new Queue<>();
+                    levels.add(currentQueue);
+                }
                 String[] parts = line.split(":");
                 Map<String, Integer> counts = new HashMap<>();
                 for (String entry : parts[1].split(";")) {
                     String[] e = entry.trim().split(",");
                     counts.put(e[0].trim(), Integer.parseInt(e[1].trim()));
                 }
-                waveQueue.addLast(new Wave(waveQueue.size + 1, counts));
+                currentQueue.addLast(new Wave(currentQueue.size + 1, counts));
             } catch (Exception e) {
                 throw new LevelLoadException("Malformed level config: " + line, e);
             }
@@ -54,18 +81,33 @@ public class LevelManager {
     }
 
     public void update(float delta) {
+        if (currentLevelIndex >= levels.size()) return;
+
+        Queue<Wave> currentQueue = levels.get(currentLevelIndex);
+        
         entityManager.getEntitiesByType(EnemyShip.class, activeEnemies);
         boolean waveCleared = activeEnemies.size == 0;
 
-        if (waveCleared && !isWaiting && waveQueue.size > 0) {
-            isWaiting = true;
-            delayTimer = WAVE_DELAY;
+        if (waveCleared && !isWaiting) {
+            if (currentQueue.size > 0) {
+                isWaiting = true;
+                delayTimer = WAVE_DELAY;
+            } else {
+                currentLevelIndex++;
+                if (currentLevelIndex >= levels.size()) {
+                    notifyObservers("VICTORY");
+                } else {
+                    notifyObservers("LEVEL_COMPLETED");
+                    isWaiting = true;
+                    delayTimer = WAVE_DELAY * 2; // longer pause between levels
+                }
+            }
         }
 
-        if (isWaiting) {
+        if (isWaiting && currentLevelIndex < levels.size()) {
             delayTimer -= delta;
             if (delayTimer <= 0) {
-                spawnWave(waveQueue.removeFirst());
+                spawnWave(levels.get(currentLevelIndex).removeFirst());
                 isWaiting = false;
             }
         }
@@ -80,8 +122,7 @@ public class LevelManager {
                     EnemyShip enemy = (EnemyShip) enemyFactory.create(entry.getKey(), 0, 0);
                     
                     tile.occupant = enemy;
-                    enemy.setAssignedTile(tile); // <-- CRITICAL FIX
-
+                    enemy.setAssignedTile(tile);
                     enemy.setMoveStrategy(new FormationStrategy(formationManager, tile));
                     entityManager.addEntity(enemy);
                 } else {
@@ -89,5 +130,7 @@ public class LevelManager {
                 }
             }
         }
+        
+        notifyObservers("WAVE_SPAWNED");
     }
 }

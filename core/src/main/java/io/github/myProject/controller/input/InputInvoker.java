@@ -11,11 +11,13 @@ public class InputInvoker {
     private final Command leftCommand;
     private final Command rightCommand;
     private final Command fireCommand; // Added Fire Command
+    private final Command exitCommand;
 
-    public InputInvoker(PlayerShip ship, EffectCreator effectCreator, EntityManager entityManager) {
+    public InputInvoker(PlayerShip ship, EffectCreator effectCreator, EntityManager entityManager, io.github.myProject.controller.managers.GameController gameController) {
         this.leftCommand = new MoveLeftCommand(ship);
         this.rightCommand = new MoveRightCommand(ship);
         this.fireCommand = new FireCommand(ship, effectCreator, entityManager);
+        this.exitCommand = new ExitCommand(gameController);
     }
 
     public void handleInput(float delta) {
@@ -28,6 +30,10 @@ public class InputInvoker {
         // Shoot when space is pressed
         if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
             fireCommand.execute(delta);
+        }
+        // Exit trap
+        if ((Gdx.input.isKeyPressed(Input.Keys.CONTROL_LEFT) || Gdx.input.isKeyPressed(Input.Keys.CONTROL_RIGHT)) && Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            exitCommand.execute(delta);
         }
     }
 }

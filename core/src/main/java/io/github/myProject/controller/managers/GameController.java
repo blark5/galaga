@@ -7,11 +7,15 @@ import io.github.myProject.model.entities.PlayerShip;
 import io.github.myProject.model.ScoreManager;
 import io.github.myProject.model.HighscoreDataHolder;
 import io.github.myProject.util.Faction;
+import io.github.myProject.util.events.GamePublisher;
+import io.github.myProject.util.events.GameObserver;
+import java.util.List;
+import java.util.ArrayList;
 
 /**
  * The Master Controller (Facade) that orchestrates all managers.
  */
-public class GameController {
+public class GameController implements GamePublisher, GameObserver {
     
     private final EntityManager entityManager;
     private final FormationManager formationManager;
@@ -26,8 +30,11 @@ public class GameController {
     private InputInvoker inputInvoker;
     private PlayerShip player;
     
-    private int lives = 3;
+    private int lives = 2;
     private float respawnTimer = 0f;
+    private boolean isGameOver = false;
+    private boolean isVictory = false;
+    private boolean isExitRequested = false;
 
     public GameController(String levelFilePath, HighscoreDataHolder globalStats) {
         this.scoreManager = new ScoreManager();
@@ -41,11 +48,16 @@ public class GameController {
         this.enemyAIController = new EnemyAIController(this.entityManager, this.formationManager, this.effectCreator);
         
         this.levelManager = new LevelManager(this.entityManager, this.formationManager, levelFilePath);
+        this.levelManager.addObserver(this.enemyAIController); // Bind AI logic strictly to global wave pulses
+        this.levelManager.addObserver(this); // Intercept victory state natively
+        
+        this.enemyAIController.setLevelManager(this.levelManager); // Pass manager ref so AI knows current multiplier
+        
         this.collisionManager = new CollisionManager();
         
         this.player = new PlayerShip(300, 50, Faction.PLAYER);
         
-        this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager);
+        this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager, this);
         
         this.entityManager.addEntity(this.player);
     }
@@ -53,12 +65,18 @@ public class GameController {
     public void update(float delta) {
         if (!player.isAlive() || player.isInState("CAPTURED")) {
             respawnTimer += delta;
-            if (respawnTimer >= 6.0f && lives > 0) {
-                lives--;
-                this.player = new PlayerShip(300, 50, Faction.PLAYER);
-                this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager);
-                this.entityManager.addEntity(this.player);
-                respawnTimer = 0f;
+            if (respawnTimer >= 5.0f && !isGameOver) {
+                if (lives > 0) {
+                    lives--;
+                    this.player = new PlayerShip(300, 50, Faction.PLAYER);
+                    this.inputInvoker = new InputInvoker(this.player, this.effectCreator, this.entityManager, this);
+                    this.entityManager.addEntity(this.player);
+                    respawnTimer = 0f;
+                    notifyObservers("LIVES_CHANGED");
+                } else if (!isGameOver) {
+                    isGameOver = true;
+                    notifyObservers("GAME_OVER");
+                }
             }
         } else {
             // 1. Process Keyboard Input
@@ -81,23 +99,33 @@ public class GameController {
         collisionManager.resolve(entityManager.getEntityRegistry(), entityManager.getEffectRegistry());
     }
 
-    public int getLives() {
-        return lives;
+    // GAME PUBLISHER IMPL
+    private final io.github.myProject.util.events.SubscriptionHandler subscriptions = new io.github.myProject.util.events.SubscriptionHandler(this);
+    
+    @Override
+    public void addObserver(GameObserver observer) { subscriptions.addObserver(observer); }
+    @Override
+    public void removeObserver(GameObserver observer) { subscriptions.removeObserver(observer); }
+    @Override
+    public void notifyObservers(String event) { subscriptions.notifyObservers(event); }
+
+    @Override
+    public void update(GamePublisher publisher, String event) {
+        if ("VICTORY".equals(event) && !isVictory) {
+            isVictory = true;
+            notifyObservers("VICTORY");
+        } else if ("LEVEL_COMPLETED".equals(event) || "WAVE_SPAWNED".equals(event)) {
+            notifyObservers(event);
+        }
     }
 
-    public ScoreManager getScoreManager() {
-        return scoreManager;
-    }
-
-    public HighscoreDataHolder getHighscoreDataHolder() {
-        return highscoreDataHolder;
-    }
-
-    public EntityManager getEntityManager() {
-        return entityManager;
-    }
-
-    public PlayerShip getPlayer() {
-        return player;
-    }
+    public int getLives() { return lives; }
+    public ScoreManager getScoreManager() { return scoreManager; }
+    public HighscoreDataHolder getHighscoreDataHolder() { return highscoreDataHolder; }
+    public EntityManager getEntityManager() { return entityManager; }
+    public CollisionManager getCollisionManager() { return collisionManager; }
+    public LevelManager getLevelManager() { return levelManager; }
+    public PlayerShip getPlayer() { return player; }
+    
+    public void requestExit() { notifyObservers("EXIT_REQUESTED"); }
 }

@@ -15,7 +15,7 @@ public class ArmorPiercingSlug extends Projectile {
     @Override
     public void setOwnerFaction(io.github.myProject.util.Faction faction) {
         super.setOwnerFaction(faction);
-        this.velocityY = (faction == io.github.myProject.util.Faction.PLAYER) ? 800f : -500f; // Much faster
+        this.velocityY = (faction == io.github.myProject.util.Faction.PLAYER) ? 800f : -700f; // Much faster
     }
 
     @Override
