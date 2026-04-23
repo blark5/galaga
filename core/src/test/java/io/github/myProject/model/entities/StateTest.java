@@ -80,7 +80,7 @@ public class StateTest {
         verify(mockEffectCreator, never()).create(anyString(), anyFloat(), anyFloat());
         verify(mockEntityManager, never()).addEffect(any());
 
-        // Captured state taking damage should apply the destruction natively... wait! It's invulnerable!
+        // Captured state taking damage; ship is invulnerable.
         player.takeDamage(100);
         assertTrue(player.isAlive());
         assertEquals(100, player.getHealth());
@@ -184,7 +184,7 @@ public class StateTest {
     public void testFiringFactionSync() {
         Projectile mockProjectile = mock(Projectile.class);
         // mockEffectCreator is already mocked to return mockEffect. 
-        // Let's override it to return our mockProjectile.
+        // Override it to return mockProjectile.
         when(mockEffectCreator.create(anyString(), anyFloat(), anyFloat())).thenReturn((GameEffect)mockProjectile);
         
         player.fire(mockEffectCreator, mockEntityManager, "PlasmaBolt", 0, 0);

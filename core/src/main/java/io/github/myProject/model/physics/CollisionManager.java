@@ -33,7 +33,7 @@ public class CollisionManager implements GamePublisher, CollisionMediator {
     @Override
     public void notifyObservers(String event) { subscriptions.notifyObservers(event); }
 
-    /**
+    /** (CollisionManager.java)
      * Responds to logical collision events triggered by entities or effects.
      * @param sender The object that triggered the event.
      * @param event The type of interaction (e.g., "DEAL_DAMAGE", "TRACTOR_BEAM_HIT").
@@ -49,12 +49,13 @@ public class CollisionManager implements GamePublisher, CollisionMediator {
              }
              GameEntity target = (GameEntity) context[0];
              if (target instanceof SpaceShip) {
+                //Apply damage with critical hit chance 
                   ((SpaceShip) target).takeDamage((int) damage, crit);
              }
         } else if ("PHYSICAL_IMPACT".equals(event)) {
              GameEntity e1 = (GameEntity) sender;
              GameEntity e2 = (GameEntity) context[0];
-             // In Galaga, physical collisions deal flat 50 damage
+             // Physical impact (explosion) deals fixed damage of 50 points
              if (e1 instanceof SpaceShip) {
                  if (e1 instanceof PlayerShip) {
                      ((PlayerShip) e1).takeDamage(50);

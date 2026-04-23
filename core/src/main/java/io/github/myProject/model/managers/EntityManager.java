@@ -32,7 +32,7 @@ public class EntityManager implements GamePublisher {
         this.scoreManager = scoreManager;
         this.effectCreator = effectCreator;
     }
-
+//EntityManager.java
     public void update(float delta) {
         entityRegistry.updateAll(e -> {
             e.update(delta);

@@ -28,25 +28,27 @@ public class DualState implements PlayerState {
         ctx.getHitBox().setPosition(ctx.getPosition().x, ctx.getPosition().y);
     }
 
-    /**
+    /** (DualState.java)
      * Processes damage normally by reducing the ship's health.
      * If health reaches zero, the ship is marked as dead.
-     * @param ctx The PlayerShip instance.
+     * @param player The PlayerShip instance.
      * @param amount Damage amount to apply.
      */
     @Override
-    public void takeDamage(PlayerShip ctx, int amount) {
+    public void takeDamage(PlayerShip player, int amount) {
         if (amount < 0) return;
-        int health = ctx.getHealth() - amount;
+
+        int health = player.getHealth() - amount;
+
         if (health <= 0) {
-            ctx.changeState(new NormalState());
-            ctx.setHealth(GameConfig.PLAYER_HEALTH);
+            player.changeState(new NormalState());
+            player.setHealth(GameConfig.PLAYER_HEALTH);
         } else {
-            ctx.setHealth(health);
+            player.setHealth(health);
         }
     }
 
-    /**
+    /** (DualState.java)
      * Responds to collisions by notifying the mediator of a physical impact.
      * @param ctx The PlayerShip instance.
      * @param other The entity involved in the collision.

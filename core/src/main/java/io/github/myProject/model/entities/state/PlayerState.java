@@ -9,9 +9,6 @@ import io.github.myProject.model.managers.EntityManager;
  * Interface implementing the State Pattern for the PlayerShip's behavior.
  * Encapsulates all state-dependent logic including movement, firing, 
  * damage reception, and collision handling.
- * 
- * States are responsible for defining how the PlayerShip reacts to input,
- * environmental hazards, and game events.
  */
 public interface PlayerState {
     /**

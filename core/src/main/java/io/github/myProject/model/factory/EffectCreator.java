@@ -24,7 +24,7 @@ public class EffectCreator extends EntityCreator<GameEffect>{
         this.mediator = mediator;
     }
 
-    /**
+    /** (EffectCreator.java)
      * Dynamic instantiation of a GameEffect subclass.
      * Requires the class to have a (float, float) constructor.
      *

@@ -21,7 +21,7 @@ public class DiveStrategy implements MoveStrategy {
         this.waveFrequency = 3f + MathUtils.random(-0.5f, 0.5f);
     }
 
-    /**
+    /** DiveStrategy.java
      * Updates the ship position to move downward while swaying horizontally.
      * Transitions the enemy to RETURNING state if it moves off-screen bottom.
      * @param enemy The EnemyShip instance.

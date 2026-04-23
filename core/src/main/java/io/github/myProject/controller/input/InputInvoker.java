@@ -15,7 +15,6 @@ public class InputInvoker {
     private final Command rightCommand;
     private final Command fireCommand;
     private final Command exitCommand;
-
     /**
      * Maps physical keys to their respective logical commands.
      * @param ship The player's current ship.
@@ -29,7 +28,6 @@ public class InputInvoker {
         this.fireCommand = new FireCommand(ship, effectCreator, entityManager);
         this.exitCommand = new ExitCommand(gameController);
     }
-
     /**
      * Polls the active input device (Keyboard) and executes mapped commands.
      * @param delta Seconds elapsed since last polling.

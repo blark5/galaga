@@ -24,7 +24,7 @@ public class EnemyCreator extends EntityCreator<GameEntity> {
         this.mediator = mediator;
     }
 
-    /**
+    /** (EnemyCreator.java)
      * Dynamic instantiation of a GameEntity subclass.
      * Requires the class to have a (float, float) constructor.
      *

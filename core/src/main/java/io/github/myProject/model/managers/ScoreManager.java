@@ -40,7 +40,7 @@ public class ScoreManager implements GamePublisher, Serializable {
     @Override
     public void notifyObservers(String event) { getSubscriptions().notifyObservers(event); }
 
-    /**
+    /** (ScoreManager.java)
      * Increments the current score by the specified amount and notifies observers.
      * @param points Positive integer amount to add.
      */

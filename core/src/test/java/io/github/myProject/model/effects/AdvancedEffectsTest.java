@@ -50,7 +50,7 @@ public class AdvancedEffectsTest {
         
         PlayerShip target = new PlayerShip(100, 100, Faction.PLAYER);
         
-        // Tractor beam attaches to player automatically on hit, let's verify life bounds
+        // Tractor beam attaches to player automatically on hit, verify life bounds
         assertFalse(beam.isFinished());
         beam.update(3.5f); // Tractor beam lives max 3 seconds usually
         assertTrue(beam.isFinished());

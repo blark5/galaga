@@ -7,7 +7,7 @@ import io.github.myProject.util.events.RegistryListener;
 import java.util.function.Consumer;
 
 /**
- * A reactive container for managing game objects of a specific type.
+ * A container for managing game objects of a specific type.
  * Utilizes the Observer pattern via {@link RegistryListener} to notify external systems
  * when items are added or removed.
  * 

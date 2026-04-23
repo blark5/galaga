@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.myProject.util.GameConfig;
+import io.github.myProject.util.events.GamePublisher;
 import io.github.myProject.util.events.GameObserver;
 import io.github.myProject.model.managers.ScoreManager;
 
@@ -37,11 +38,10 @@ public class ScoreRenderer implements GameObserver, Disposable {
     private void updateScoreText(int score) {
         this.scoreText = "SCORE: " + score;
     }
-
+    //ScoreRenderer.java
     @Override
-    public void update(io.github.myProject.util.events.GamePublisher publisher, String event) {
+    public void update(GamePublisher publisher, String event) {
         if ("SCORE_CHANGED".equals(event)) {
-            // The subscriber fetches data directly from the publisher (if needed it can cast)
             if (publisher instanceof ScoreManager) {
                 ScoreManager sm = (ScoreManager) publisher;
                 updateScoreText(sm.getCurrentScore());

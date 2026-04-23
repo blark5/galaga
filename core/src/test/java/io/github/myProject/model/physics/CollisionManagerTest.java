@@ -152,7 +152,6 @@ class CollisionManagerTest {
         
         // If logic is correct, the ships should NOT have hit each other because player is BEING_CAPTURED
         // We check this by verifying no entity_hit event was fired (CollisionManager is a publisher)
-        // Wait, easiest way is to mock an observer
         io.github.myProject.util.events.GameObserver mockObserver = mock(io.github.myProject.util.events.GameObserver.class);
         collisionManager.addObserver(mockObserver);
         

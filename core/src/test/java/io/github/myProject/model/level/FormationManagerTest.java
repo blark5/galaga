@@ -68,22 +68,12 @@ class FormationManagerTest {
      */
     @Test
     void testMovementAndBoundaries() {
-        // Initial velocity is (50, 40)
-        // Initial anchor is (200, 350)
-        
-        // Update to move right
+    
         formationManager.update(0.1f);
         Vector2 velocity = formationManager.getVelocity();
         assertTrue(velocity.x > 0);
 
-        // Force it past right boundary
-        // GameConfig.WORLD_WIDTH is usually 480 or similar. Let's check it if possible, but I'll just assume.
-        // FormationManager uses GameConfig.FORMATION_WIDTH (320)
-        // If anchor.x + 320 >= WORLD_WIDTH, it should flip.
-        
-        // Simulate extreme movement to hit boundaries
-        formationManager.update(10.0f); // 500 units move
-        // It should have bounced.
+        formationManager.update(10.0f);
     }
 
     /**
@@ -96,11 +86,6 @@ class FormationManagerTest {
         Vector2 out = new Vector2();
         formationManager.getTileWorldPosition(tile, out);
         
-        // Should include anchor + rel + cascade
-        // Initial cascade is (0, 450)
-        // Initial anchor is (200, 350)
-        // relX/Y for index 0 is (0, 3 * 40) = (0, 120)
-        // Total should be (200 + 0 + 0, 350 + 120 + 450) = (200, 920)
         assertEquals(200f, out.x);
         assertEquals(920f, out.y);
         

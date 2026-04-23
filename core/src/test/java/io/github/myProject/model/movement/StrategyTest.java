@@ -18,7 +18,6 @@ import io.github.myProject.model.level.FormationTile;
 
 import io.github.myProject.util.GameConfig;
 import io.github.myProject.util.Registry;
-import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.badlogic.gdx.math.Vector2;
@@ -140,6 +139,7 @@ public class StrategyTest {
      * including off-screen dragging and beam cleanup.
      */
     @Test
+    @SuppressWarnings("unchecked") // because of the registry mock (and its generic)
     public void testBossAttackAbductionFlow() {
         BossAttackStrategy strategy = new BossAttackStrategy(mockEffectCreator, mockEntityManager);
         Boss boss = new Boss(100, 100); 
@@ -157,20 +157,16 @@ public class StrategyTest {
         // 2. Capture player and finish dragging (Simulate manual snapping)
         PlayerShip mockPlayer = new PlayerShip(100, 100, Faction.PLAYER);
         boss.setCapturedPrize(mockPlayer);
-        // Boss internal logic for snapping is tested in BossTest, here we test the Strategy's reaction
         
         // 3. Update strategy while prize is dragging - should eventually cleanup beam
         // We set boss to finished dragging state
         mockPlayer.getPosition().set(boss.getPosition().x, boss.getPosition().y - 40f); 
-        // Force snap check success inside Boss.update or just mock behavior?
         // Strategy checks boss.hasFinishedDragging()
         
-        // Let's call update until dragging finishes
+        // Call update until dragging finishes
         for(int i=0; i<50; i++) strategy.update(boss, 0.1f); 
         
         // verify beam removal once dragged off or finished
-        // (HasFinishedDragging is true if prize != null && !isDragging)
-        // Let's reflectively or via state triggers force completion
         boss.setCapturedPrize(mockPlayer);
         // Finish dragging manually
         for(int i=0; i<100; i++) boss.update(0.1f);

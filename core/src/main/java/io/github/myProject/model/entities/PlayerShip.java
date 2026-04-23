@@ -71,7 +71,7 @@ public class PlayerShip extends SpaceShip implements Collidable {
     public Rectangle getHitBox() {
         return hitBox;
     }
-
+    //PlayerShip.java
     @Override
     public void onCollision(GameEntity other) {
         currentState.onCollision(this, other);

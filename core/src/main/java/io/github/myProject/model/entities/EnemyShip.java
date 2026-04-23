@@ -4,6 +4,7 @@ import io.github.myProject.model.physics.Collidable;
 import io.github.myProject.util.Faction;
 import io.github.myProject.model.movement.MoveStrategy;
 import io.github.myProject.model.level.FormationTile;
+import io.github.myProject.util.exceptions.InvalidEntityStateException;
 
 /**
  * Base abstract class for all enemy vessels.
@@ -69,18 +70,22 @@ public abstract class EnemyShip extends SpaceShip implements Collidable {
     }
 
     public void setCurrentState(ActionState state) {
+        if (state == null) {
+            throw new InvalidEntityStateException("Cannot change EnemyShip to a null state.");
+        }
         this.currentState = state;
     }
 
     /**
      * Handles what happens when an enemy collides with another entity.
-     * Standard enemies are destroyed on impact unless they are colliding with a 
+     * Standard enemies are destroyed on impact unless they are colliding with a
      * player already in a "being captured" or "captured" sequence.
      * 
      * @param other The entity that was hit.
      */
     @Override
     public void onCollision(GameEntity other) {
+        //if player is actively being captured - do nothing, otherwise - die
         if (other instanceof PlayerShip) {
             PlayerShip player = (PlayerShip) other;
             if (player.isInState("BEING_CAPTURED") || player.isInState("CAPTURED")) {
@@ -91,7 +96,7 @@ public abstract class EnemyShip extends SpaceShip implements Collidable {
     }
 
 
-    /**
+    /** //EnemyShip.java
      * Updates enemy movement using the strategy object and snaps the hitbox to position.
      * @param delta Seconds elapsed.
      */
