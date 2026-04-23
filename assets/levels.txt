@@ -1,4 +1,5 @@
 LEVEL: 1
-1: Bee,1
+1: Bee, 5; Butterfly, 5
 LEVEL: 2
-1: Butterfly,1
+1: Butterfly,5; Boss, 5
+2: Bee,20; Butterfly,10; Boss, 10
